@@ -3,7 +3,7 @@ title: 'How to Build a Desktop Kubernetes Cluster with Turing Pi 2 - part 2'
 pubDate: 2025-04-21
 description: "Learn how to configure a lightweight Kubernetes cluster on Turing Pi 2 with Raspberry Pi CM4 using K3s, Helm, MetalLB, ArgoCD, Prometheus, Grafana, and NFS. Step-by-step guide for a complete bare-metal setup."
 author: 'Pier Gorelli'
-cover: "./images/grafana.jpg"
+cover: "../images/grafana.jpg"
 alt: 'Turing PI2 Mini ITS'
 tags: ["devops", "diy", "kubernetes"]
 ---
@@ -433,7 +433,7 @@ nfs-client     cluster.local/nfs-subdir-external-provisioner   Delete          I
 
 ArgoCD is a DevOps tool for Kubernetes that enables the GitOps model: applications are defined as code in a Git repository and ArgoCD automatically syncs and deploys them in the cluster.
 
-![ArgoCD](./images/argocd.jpg)
+![ArgoCD](../images/argocd.jpg)
 
 ### Installation
 
@@ -562,7 +562,7 @@ Import using ID: `15282`
 
 You now have full visibility into CPU, RAM, storage, traffic, and cluster health directly from Grafana.
 
-![Grafana](./images/grafana.jpg)
+![Grafana](../images/grafana.jpg)
 ---
 
 ## Conclusion

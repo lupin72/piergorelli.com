@@ -1,13 +1,18 @@
 ---
+import { languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 /** Generative blueprint visuals standing in for project imagery in the prototype. */
 interface Props { kind: "orbit" | "bars" | "audit" | "blueprint" | "tiles" | "diary" | "diagonals" | "captions" | "catalogue" }
 const { kind } = Astro.props;
 const bars = [62, 88, 40, 74, 96, 52, 80, 34, 68, 90, 46, 76];
 const audit = [
-  { label: "Performance", value: 97 },
-  { label: "Accessibility", value: 92 },
+  { label: copy.performance, value: 97 },
+  { label: copy.accessibility, value: 92 },
   { label: "SEO", value: 88 },
-  { label: "AI visibility", value: 61 },
+  { label: copy.aiVisibility, value: 61 },
 ];
 // Ceramics: 5×3 tiles with majolica-like motifs.
 const T = 56, G = 4, TX = 52, TY = 34;
@@ -63,14 +68,14 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
         <path d="M57.3 8.7A16 16 0 1 0 62 20H48" pathLength="1" />
         <circle cx="64" cy="36" r="2.6" class="accent-fill" data-plot-dot />
       </g>
-      <text x="95" y="70" class="bp__label">PG · 68×40</text>
-      <text x="305" y="240" text-anchor="end" class="bp__label">rev. 2026</text>
+      <text x="95" y="70" class="bp__label">{copy.pg6840}</text>
+      <text x="305" y="240" text-anchor="end" class="bp__label">{copy.rev2026}</text>
     </svg>
   )}
 
   {kind === "audit" && (
     <div class="visual__audit" data-parallax="6">
-      <p class="note">$ audit https://your-client.com</p>
+      <p class="note">{copy.auditHttpsYourClientCom}</p>
       {audit.map((row) => (
         <div class="audit-row">
           <span class="note">{row.label}</span>
@@ -78,7 +83,7 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
           <span class="note note--ink">{row.value}</span>
         </div>
       ))}
-      <p class="note">→ 3 fixes suggested · generated in 41s</p>
+      <p class="note">{copy.n3FixesSuggestedGeneratedIn41s}</p>
     </div>
   )}
   {kind === "tiles" && (
@@ -92,15 +97,15 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
           {m === "accent" && <circle cx={x + 28} cy={y + 28} r="16" class="motif motif--on-accent" pathLength="1" />}
         </g>
       ))}
-      <text x={TX} y="248" class="bp__label">$ import catalogue.xlsx --map config.json</text>
-      <text x={TX} y="266" class="bp__label">→ taxonomies · CPT · ACF · galleries</text>
+      <text x={TX} y="248" class="bp__label">{copy.importCatalogueXlsxMapConfigJson}</text>
+      <text x={TX} y="266" class="bp__label">{copy.taxonomiesCPTACFGalleries}</text>
     </svg>
   )}
 
   {kind === "diary" && (
     <svg class="visual__art" viewBox="0 0 400 300" data-parallax="8" data-plot>
       <rect x="56" y="28" width="132" height="244" rx="18" class="frame" pathLength="1" data-plot-solid />
-      <text x="74" y="66" class="bp__label">May · diary</text>
+      <text x="74" y="66" class="bp__label">{copy.mayDiary}</text>
       {days.map((d, i) => (
         <rect x={74 + (i % 7) * 14.5} y={78 + Math.floor(i / 7) * 14.5} width="11" height="11" rx="2" class:list={["day", `day--${d}`]} data-plot-dot />
       ))}
@@ -111,14 +116,14 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
       <text x="212" y="142" text-anchor="middle" class="bp__label">API</text>
       <rect x="236" y="70" width="132" height="160" rx="4" class="frame" pathLength="1" data-plot-solid />
       <path d="M236 94H368" class="rule" pathLength="1" />
-      <text x="248" y="87" class="bp__label">Care team</text>
+      <text x="248" y="87" class="bp__label">{copy.careTeam}</text>
       {queue.map((flag, i) => (
         <g>
           <circle cx="252" cy={116 + i * 24} r="4" class:list={[flag ? "accent-fill" : "dot"]} data-plot-dot />
           <rect x="264" y={114 + i * 24} width={i % 2 ? 60 : 84} height="4" rx="2" class="line" data-plot-fill />
         </g>
       ))}
-      <text x="56" y="292" class="bp__label">patient app ⇄ back office</text>
+      <text x="56" y="292" class="bp__label">{copy.patientAppBackOffice}</text>
     </svg>
   )}
 
@@ -127,14 +132,14 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
       <path d="M10 260L270 0M102 0L339 300" class="accent-stroke" stroke-dasharray="3 5" />
       <path d="M150 30V170M158 112L224 46M176 94L236 170" class="k" pathLength="1" />
       <text x="240" y="58" class="bp__label">45°</text>
-      <text x="170" y="24" class="bp__label">K · construction</text>
+      <text x="170" y="24" class="bp__label">{copy.kConstruction}</text>
       {slides.map(({ x, w }, i) => (
         <g>
           <rect x={x} y="192" width={w} height="40" class="frame" pathLength="1" data-plot-solid />
           <rect x={x + w - w / 12} y="192" width={w / 12} height="40" class:list={[i === 1 ? "accent-fill" : "slide-hint"]} data-plot-fill />
         </g>
       ))}
-      <text x="20" y="256" class="bp__label">last 1/12 = colour of the next slide</text>
+      <text x="20" y="256" class="bp__label">{copy.last112ColourOfTheNext}</text>
     </svg>
   )}
 
@@ -151,9 +156,9 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
         </g>
       ))}
       <path d="M30 186H370" class="rule" pathLength="1" />
-      <text x="30" y="212" class="bp__label">search console · keyword niche · page context</text>
-      <text x="30" y="232" class="bp__label">→ file name · alt · caption</text>
-      <text x="30" y="266" class="bp__label">$ claude › seo-images</text>
+      <text x="30" y="212" class="bp__label">{copy.searchConsoleKeywordNichePageContext}</text>
+      <text x="30" y="232" class="bp__label">{copy.fileNameAltCaption}</text>
+      <text x="30" y="266" class="bp__label">{copy.claudeSeoImages}</text>
     </svg>
   )}
   {kind === "catalogue" && (
@@ -166,16 +171,16 @@ const rows = [0, 1, 2, 3, 4, 5, 6, 7];
         <rect x="52" y={64 + i * 16} width={i % 3 === 2 ? 72 : 106} height="4" rx="2" class:list={[i === 4 || i === 5 ? "accent-fill" : "line"]} data-plot-fill />
       ))}
       <rect x="46" y="124" width="118" height="32" class="accent-stroke" fill="none" stroke-dasharray="3 3" />
-      <text x="170" y="200" text-anchor="end" class="bp__label">p. 42</text>
+      <text x="170" y="200" text-anchor="end" class="bp__label">{copy.p42}</text>
       <path d="M164 140H226" class="accent-stroke" stroke-dasharray="3 4" />
       <rect x="226" y="92" width="144" height="104" rx="4" class="frame" pathLength="1" data-plot-solid />
       <rect x="240" y="110" width="116" height="4" rx="2" class="line" data-plot-fill />
       <rect x="240" y="122" width="100" height="4" rx="2" class="line" data-plot-fill />
       <rect x="240" y="134" width="84" height="4" rx="2" class="line" data-plot-fill />
       <rect x="240" y="160" width="58" height="20" rx="10" class="accent-fill" data-plot-dot />
-      <text x="269" y="174" text-anchor="middle" class="bp__label on-accent">p. 42</text>
-      <text x="40" y="252" class="bp__label">hundreds of PDF pages → embeddings</text>
-      <text x="40" y="272" class="bp__label">$ ask › answer + source page</text>
+      <text x="269" y="174" text-anchor="middle" class="bp__label on-accent">{copy.p42}</text>
+      <text x="40" y="252" class="bp__label">{copy.hundredsOfPDFPagesEmbeddings}</text>
+      <text x="40" y="272" class="bp__label">{copy.askAnswerSourcePage}</text>
     </svg>
   )}
 </div>

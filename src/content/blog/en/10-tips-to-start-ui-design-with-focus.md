@@ -3,7 +3,7 @@ title: '10 tips to start with UI without feeling lost'
 pubDate: 2025-01-04
 description: '10 tips to start your UI design journey with clarity. Overcome challenges, master principles, and explore resources to refine your skills.'
 author: 'Pier Gorelli'
-cover: "./images/white-paper.jpg"
+cover: "../images/white-paper.jpg"
 alt: 'Blank page'
 tags: ["design", "UI"]
 ---

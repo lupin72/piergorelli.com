@@ -1,37 +1,42 @@
 ---
+import { route, languageOf } from "../i18n/routes";
+import { messages } from "../i18n/messages";
 import Base from "../layouts/Base.astro";
 import BriefForm from "../components/rd/BriefForm.astro";
 import { CAL_URL, EMAIL } from "../data/site";
 
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
 const updated = new Date("2026-09-30");
 
 const agenda = [
-  "Your brief, the constraints and the date that can't move",
-  "Whether I'm the right fit, and who to call if I'm not",
-  "Next steps: scope, timing, NDA if you need one",
+  copy.yourBriefTheConstraintsAndTheDate,
+  copy.whetherIMTheRightFitAnd,
+  copy.nextStepsScopeTimingNDAIfYou,
 ];
 
 const steps = [
-  { n: "01", title: "Reply", when: "< 24h · Mon–Fri", body: "A human answer, usually with a couple of questions and a slot for a call." },
-  { n: "02", title: "Call", when: "30 min", body: "We go through the brief. NDA first, if you prefer." },
-  { n: "03", title: "Proposal", when: "≈ 2 weeks", body: "Scope, milestones, stack and a quote, in writing so your team can pass it on." },
-  { n: "04", title: "Kick-off", when: "Day 1", body: "Access to your tools, a repo and staging from the first commit." },
+  { n: "01", title: copy.reply, when: copy.n24hMonFri, body: copy.aHumanAnswerUsuallyWithACouple },
+  { n: "02", title: copy.call, when: copy.n30Min, body: copy.weGoThroughTheBriefNDAFirst },
+  { n: "03", title: copy.proposal, when: copy.n2Weeks, body: copy.scopeMilestonesStackAndAQuoteIn },
+  { n: "04", title: copy.kickOff, when: copy.day1, body: copy.accessToYourToolsARepoAnd },
 ];
 
 const channels = [
-  { label: "Email", handle: EMAIL, href: `mailto:${EMAIL}`, body: "Briefs, questions, NDAs. The fastest way to reach me." },
-  { label: "LinkedIn", handle: "in/piergorelli", href: "https://www.linkedin.com/in/piergorelli/", body: "Where I share new posts and work.", ext: true },
-  { label: "GitHub", handle: "lupin72", href: "https://github.com/lupin72", body: "Open-source bits and experiments.", ext: true },
-  { label: "RSS", handle: "rss.xml", href: "/rss.xml", body: "New posts on dev, AI in practice and agency work." },
+  { label: copy.email, handle: EMAIL, href: `mailto:${EMAIL}`, body: copy.briefsQuestionsNDAsTheFastestWayTo },
+  { label: "LinkedIn", handle: "in/piergorelli", href: "https://www.linkedin.com/in/piergorelli/", body: copy.whereIShareNewPostsAndWork, ext: true },
+  { label: "GitHub", handle: "lupin72", href: "https://github.com/lupin72", body: copy.openSourceBitsAndExperiments, ext: true },
+  { label: "RSS", handle: "rss.xml", href: (lang === "es" ? "/es/rss.xml" : "/rss.xml"), body: copy.newPostsOnDevAIInPractice },
 ];
 
 const faqs = [
-  { q: "Can you sign an NDA before we talk?", a: "Yes. Tick the box in the form or just ask by email: I'll sign yours or send mine before you share anything confidential." },
-  { q: "Do you work with companies too, or only with agencies?", a: "Agencies are most of my work, but I also work directly with companies, mostly on maintenance and AI in products." },
-  { q: "Can I get a quote without a call?", a: "If the brief is clear, yes: I can send a written estimate by email. For anything with open questions, a 30-minute call saves both of us a round of guesses." },
-  { q: "What makes a good brief?", a: "What you're building and for whom, the deadline and why it exists, what's already decided (design, CMS, hosting) and what worries you. A deck or a Figma link beats a long email." },
-  { q: "Which time zone are you in?", a: "Valencia, Spain (CET/CEST). That means full overlap with the rest of Europe and the UK, and mornings in New York." },
-  { q: "What happens to the data I send?", a: "The form is handled by Netlify Forms and used only to reply to you. No newsletter, no tracking cookies. Details in the privacy policy." },
+  { q: copy.canYouSignAnNDABeforeWe, a: copy.yesTickTheBoxInTheForm },
+  { q: copy.doYouWorkWithCompaniesTooOr, a: copy.agenciesAreMostOfMyWorkBut },
+  { q: copy.canIGetAQuoteWithoutA, a: copy.ifTheBriefIsClearYesI },
+  { q: copy.whatMakesAGoodBrief, a: copy.whatYouReBuildingAndForWhom },
+  { q: copy.whichTimeZoneAreYouIn, a: copy.valenciaSpainCETCESTThatMeansFull },
+  { q: copy.whatHappensToTheDataISend, a: copy.theFormIsHandledByNetlifyForms },
 ];
 
 const schema = [
@@ -39,7 +44,7 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "ContactPage",
     url: "https://piergorelli.com/contact/",
-    name: "Contact Pier Gorelli",
+    name: copy.contactPierGorelli,
     dateModified: updated.toISOString().slice(0, 10),
     mainEntity: {
       "@type": "Person",
@@ -51,7 +56,7 @@ const schema = [
         "@type": "ContactPoint",
         contactType: "sales",
         email: EMAIL,
-        availableLanguage: ["English", "Spanish", "Italian"],
+        availableLanguage: [copy.english, copy.spanish, copy.italian],
         areaServed: ["ES", "IT", "EU"],
       },
     },
@@ -65,87 +70,87 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://piergorelli.com/" },
-      { "@type": "ListItem", position: 2, name: "Contact", item: "https://piergorelli.com/contact/" },
+      { "@type": "ListItem", position: 1, name: copy.home, item: "https://piergorelli.com/" },
+      { "@type": "ListItem", position: 2, name: copy.contact, item: "https://piergorelli.com/contact/" },
     ],
   },
 ];
 ---
 
 <Base
-  title="Hire a Freelance Web & AI Developer | Pier Gorelli"
-  description="Send a brief or book a 30-minute call with Pier Gorelli, freelance web & AI developer in Valencia, Spain. Replies within 24 hours, Monday to Friday."
+  title={copy.hireAFreelanceWebAIDeveloperPier}
+  description={copy.sendABriefOrBookA30}
   motion="showcase"
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <span class="note--ink">Contact</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <span class="note--ink">{copy.contact}</span>
     </nav>
-    <p class="note">[Contact / 05]</p>
+    <p class="note">{copy.contact05}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">Let's talk.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">A brief, a call or a plain email. I reply within 24 hours, Monday to Friday.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.letSTalk}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.aBriefACallOrAPlain}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>17</span> tokens · <span data-gen-ms>1480</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>17</span> {copy.tokens} <span data-gen-ms>1480</span> ms</p>
 
     <dl class="spec" data-hero-fade data-bp="dl.spec">
       <div class="spec__row">
-        <dt class="note">Email</dt>
+        <dt class="note">{copy.email}</dt>
         <dd>
           <a href={`mailto:${EMAIL}`} class="link">{EMAIL}</a>
-          <button type="button" class="copy note" data-copy={EMAIL} aria-label="Copy email address">Copy</button>
+          <button type="button" class="copy note" data-copy={EMAIL} aria-label={copy.copyEmailAddress}>{copy.copy}</button>
           <span class="sr-only" role="status" data-copy-status></span>
         </dd>
       </div>
       <div class="spec__row">
-        <dt class="note">Reply</dt>
-        <dd>Within 24h · Mon–Fri</dd>
+        <dt class="note">{copy.reply}</dt>
+        <dd>{copy.within24hMonFri}</dd>
       </div>
       <div class="spec__row">
-        <dt class="note">Local time</dt>
-        <dd><span class="spec__live" data-desk aria-hidden="true"></span><span data-clock>Valencia · CET</span></dd>
+        <dt class="note">{copy.localTime}</dt>
+        <dd><span class="spec__live" data-desk aria-hidden="true"></span><span data-clock>{copy.valenciaCET}</span></dd>
       </div>
       <div class="spec__row">
-        <dt class="note">Status</dt>
-        <dd><span class="spec__live" aria-hidden="true"></span>Taking on new projects</dd>
+        <dt class="note">{copy.status}</dt>
+        <dd><span class="spec__live" aria-hidden="true"></span>{copy.takingOnNewProjects}</dd>
       </div>
     </dl>
 
     <div class="hero__ctas" data-hero-fade>
-      <a href="#brief" class="btn">Write a brief <span class="arrow">↓</span></a>
-      <a href="#call" class="btn btn--ghost">Book a 30-min call</a>
+      <a href="#brief" class="btn">{copy.writeABrief} <span class="arrow">↓</span></a>
+      <a href="#call" class="btn btn--ghost">{copy.bookA30MinCall}</a>
     </div>
   </section>
 
   <!-- ── 01 Brief ─────────────────────────────────────────── -->
   <section class="section wrap" id="brief">
     <header class="section-head">
-      <span class="note note--ink">[01] The brief</span>
-      <span class="note">≈ 2 min · 6 fields</span>
+      <span class="note note--ink">{copy.n01TheBrief}</span>
+      <span class="note">{copy.n2Min6Fields}</span>
     </header>
-    <h2 class="h2 brief__claim" data-reveal="lines">Tell me what you're building. I'll tell you what it takes.</h2>
+    <h2 class="h2 brief__claim" data-reveal="lines">{copy.tellMeWhatYouReBuildingI}</h2>
     <BriefForm />
   </section>
 
   <!-- ── 02 Call ──────────────────────────────────────────── -->
   <section class="section wrap" id="call">
     <header class="section-head">
-      <span class="note note--ink">[02] Prefer to talk?</span>
-      <span class="note">Video call · 30 min</span>
+      <span class="note note--ink">{copy.n02PreferToTalk}</span>
+      <span class="note">{copy.videoCall30Min}</span>
     </header>
     <div class="call grid-12">
       <div class="call__intro">
-        <h2 class="h1 call__title" data-reveal="lines">Thirty minutes. No slides.</h2>
+        <h2 class="h1 call__title" data-reveal="lines">{copy.thirtyMinutesNoSlides}</h2>
         <p class="lead call__lead" data-reveal="up">
-          Bring the brief, or just the problem. By the end of the call you'll know whether I'm the right person for it, and when I could start.
+          {copy.bringTheBriefOrJustTheProblem}
         </p>
       </div>
       <div class="ticket" data-reveal="up">
         <div class="ticket__head">
-          <span class="note note--ink">Call · 30 min</span>
-          <span class="note">Google Meet or Zoom</span>
+          <span class="note note--ink">{copy.call30Min}</span>
+          <span class="note">{copy.googleMeetOrZoom}</span>
         </div>
         <ol class="ticket__agenda">
           {agenda.map((a, i) => (
@@ -154,7 +159,7 @@ const schema = [
         </ol>
         <div class="ticket__foot">
           <a href={CAL_URL} class="btn" target="_blank" rel="noopener">
-            Pick a slot <span class="arrow">↗</span>
+            {copy.pickASlot} <span class="arrow">↗</span>
           </a>
           <span class="note">CET/CEST</span>
         </div>
@@ -165,8 +170,8 @@ const schema = [
   <!-- ── 03 What happens next ─────────────────────────────── -->
   <section class="section wrap" id="next">
     <header class="section-head">
-      <span class="note note--ink">[03] What happens next</span>
-      <span class="note">{steps.length} steps</span>
+      <span class="note note--ink">{copy.n03WhatHappensNext}</span>
+      <span class="note">{steps.length} {copy.steps}</span>
     </header>
     <div class="next__line" data-draw></div>
     <ol class="next grid-12">
@@ -184,8 +189,8 @@ const schema = [
   <!-- ── 04 Elsewhere ─────────────────────────────────────── -->
   <section class="section wrap" id="elsewhere">
     <header class="section-head">
-      <span class="note note--ink">[04] Elsewhere</span>
-      <span class="note">{channels.length} channels</span>
+      <span class="note note--ink">{copy.n04Elsewhere}</span>
+      <span class="note">{channels.length} {copy.channels}</span>
     </header>
     <ul class="channels">
       {channels.map((c) => (
@@ -204,8 +209,8 @@ const schema = [
   <!-- ── 05 FAQ ───────────────────────────────────────────── -->
   <section class="section wrap" id="faq">
     <header class="section-head">
-      <span class="note note--ink">[05] Before you write</span>
-      <span class="note">Updated · <time datetime={updated.toISOString().slice(0, 10)}>30 Sep 2026</time></span>
+      <span class="note note--ink">{copy.n05BeforeYouWrite}</span>
+      <span class="note">{copy.updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n30Sep2026}</time></span>
     </header>
     <div class="faqs">
       {faqs.map((f) => (
@@ -219,6 +224,7 @@ const schema = [
 </Base>
 
 <script>
+  const local = (en: string, es: string) => document.documentElement.lang === "es" ? es : en;
   let timer: number | undefined;
 
   function setupContact() {
@@ -227,14 +233,14 @@ const schema = [
     const desk = document.querySelector<HTMLElement>("[data-desk]");
     window.clearInterval(timer);
     if (clock) {
-      const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+      const time = new Intl.DateTimeFormat(local("en-GB", "es-ES"), { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
       const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", weekday: "short", hour: "numeric", hourCycle: "h23" });
       const tick = () => {
         const now = new Date();
         const p = Object.fromEntries(parts.formatToParts(now).map((x) => [x.type, x.value]));
         const hour = Number(p.hour);
         const open = !["Sat", "Sun"].includes(p.weekday) && hour >= 9 && hour < 19;
-        clock.textContent = `${time.format(now)} · ${open ? "at the desk" : "off · reply tomorrow"}`;
+        clock.textContent = `${time.format(now)} · ${open ? local("at the desk", "trabajando") : local("off · reply tomorrow", "fuera de horario · respondo mañana")}`;
         desk?.classList.toggle("is-off", !open);
       };
       tick();
@@ -246,14 +252,14 @@ const schema = [
         const status = btn.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
         try {
           await navigator.clipboard.writeText(btn.dataset.copy ?? "");
-          btn.textContent = "Copied ✓";
-          if (status) status.textContent = "Email address copied";
+          btn.textContent = local("Copied ✓", "Copiado ✓");
+          if (status) status.textContent = local("Email address copied", "Correo copiado");
         } catch {
-          btn.textContent = "Select & copy";
-          if (status) status.textContent = "Copy failed: select the address to copy it";
+          btn.textContent = local("Select & copy", "Selecciona y copia");
+          if (status) status.textContent = local("Copy failed: select the address to copy it", "No se ha podido copiar. Selecciona la dirección para copiarla.");
         }
         window.setTimeout(() => {
-          btn.textContent = "Copy";
+          btn.textContent = local("Copy", "Copiar");
           if (status) status.textContent = "";
         }, 1800);
       });

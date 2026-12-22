@@ -1,26 +1,36 @@
 ---
+import { type Language, route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import Monogram from "./Monogram.astro";
 
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
+interface Props { links: Partial<Record<Language, string>> }
+const { links } = Astro.props;
+const languages = ["en", "es"] as const;
+
+
 const nav = [
-  { href: "/#work", label: "Work", index: "01" },
-  { href: "/services/", label: "Services", index: "02" },
-  { href: "/about/", label: "About", index: "03" },
-  { href: "/blog/", label: "Blog", index: "04" },
+  { href: route("/", lang) + "#work", label: copy.work, index: "01" },
+  { href: route("/services/", lang), label: copy.services, index: "02" },
+  { href: route("/about/", lang), label: copy.about, index: "03" },
+  { href: route("/blog/", lang), label: "Blog", index: "04" },
 ];
 const path = Astro.url.pathname;
 ---
 
 <header class="site-header wrap">
-  <a href="/" class="brand" aria-label="Pier Gorelli, home">
+  <a href={route("/", lang)} class="brand" aria-label={copy.pierGorelliHome}>
     <Monogram class="brand__mark" />
-    <span class="brand__name note note--ink">Pier Gorelli<span class="brand__role"> / web &amp; AI dev</span></span>
+    <span class="brand__name note note--ink">Pier Gorelli<span class="brand__role"> {copy.webAIDev}</span></span>
   </a>
 
-  <nav class="nav" aria-label="Main">
+  <nav class="nav" aria-label={copy.main}>
     <ul>
       {nav.map((item) => (
         <li>
-          <a href={item.href} class="nav__link" aria-current={path.startsWith(item.href) && item.href !== "/#work" ? "page" : undefined}>
+          <a href={item.href} class="nav__link" aria-current={path.startsWith(item.href) && !item.href.includes("#") ? "page" : undefined}>
             <span class="note" aria-hidden="true">{item.index}</span>
             <span class="nav__label" data-label={item.label}>{item.label}</span>
           </a>
@@ -30,15 +40,23 @@ const path = Astro.url.pathname;
   </nav>
 
   <div class="tools">
-    <button class="tool" type="button" data-action="theme" aria-label="Toggle light / dark theme">
+    <nav class="languages note" aria-label={copy.language}>
+      {languages.map((code) => links[code] ? (
+        <a href={links[code]} lang={code} hreflang={code} data-language={code} data-astro-reload
+          aria-label={code === "en" ? "English" : "Español"} aria-current={lang === code ? "true" : undefined}>
+          {code.toUpperCase()}
+        </a>
+      ) : <span aria-disabled="true" title={copy.unavailableTranslation}>{code.toUpperCase()}<span class="sr-only"> {copy.unavailableTranslation}</span></span>)}
+    </nav>
+    <button class="tool" type="button" data-action="theme" aria-label={copy.toggleLightDarkTheme}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" /><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" /></svg>
     </button>
-    <button class="tool" type="button" data-action="accent" aria-label="Change accent colour">
+    <button class="tool" type="button" data-action="accent" aria-label={copy.changeAccentColour}>
       <span class="swatch" aria-hidden="true"></span>
     </button>
-    <button class="tool tool--kbd note" type="button" data-action="palette" aria-label="Open command palette (⌘K)">⌘K</button>
-    <button class="tool tool--menu note" type="button" data-action="palette" aria-label="Open menu">Menu</button>
-    <a href="/contact/" class="btn header-cta">Let's talk</a>
+    <button class="tool tool--kbd note" type="button" data-action="palette" aria-label={copy.openCommandPaletteK}>⌘K</button>
+    <button class="tool tool--menu note" type="button" data-action="palette" aria-label={copy.openMenu}>{copy.menu}</button>
+    <a href={route("/contact/", lang)} class="btn header-cta">{copy.letSTalk2}</a>
   </div>
 
   <div class="hd-rule" aria-hidden="true">
@@ -194,11 +212,22 @@ const path = Astro.url.pathname;
   .tool--menu { display: none; width: auto; padding-inline: 0.9rem; color: var(--ink); }
   .header-cta { height: 2.25rem; padding-inline: 1rem; font-size: 0.85rem; margin-left: 0.25rem; }
 
-  @media (max-width: 960px) {
+  .languages { display: flex; align-items: center; }
+  .languages > * { display: grid; place-items: center; min-width: 1.8rem; min-height: 2.25rem; }
+  .languages > :first-child::after { content: "/"; position: absolute; transform: translateX(0.9rem); color: var(--muted); }
+  .languages [aria-current], .languages a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: .3em; }
+  .languages [aria-disabled] { opacity: .6; }
+  @media (max-width: 1180px) {
     .site-header { grid-template-columns: 1fr auto; }
     .nav { display: none; }
     .brand__role, .tool--kbd { display: none; }
     .tool--menu { display: grid; }
+  }
+  @media (max-width: 620px) {
+    .brand__name { display: none; }
+    .tools { gap: .25rem; padding-right: 0; }
+    .site-header { gap: .25rem; }
+    .tool--menu { padding-inline: .5rem; }
   }
   @media (max-width: 480px) {
     .header-cta { display: none; }

@@ -1,103 +1,108 @@
 ---
+import { route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import { CAL_URL } from "../../data/site";
 import Base from "../../layouts/Base.astro";
 import ServiceFigure from "../../components/rd/ServiceFigure.astro";
 import WorkVisual from "../../components/rd/WorkVisual.astro";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 const SITE = "https://piergorelli.com";
 const PAGE = `${SITE}/services/ai-product-integration/`;
 const updated = new Date("2026-09-30");
 
 const pains = [
-  { pain: "The demo chatbot invented a discount code.", fix: "Answers are grounded on the client's own content, cite their sources, and say “I don't know” when nothing fits." },
-  { pain: "Nobody can tell if it's getting better or worse.", fix: "An eval set of real customer questions from day one, re-run on every change, with scores in a written report." },
-  { pain: "The API bill tripled in a month.", fix: "A monthly cost cap, cost per conversation in the eval report, and an alert before the budget runs out." },
-  { pain: "Legal blocked it a week before launch.", fix: "Data flows mapped at kick-off: what goes where, what never leaves the client's systems, where the models run. Written down, ready for the DPO." },
+  { pain: copy.theDemoChatbotInventedADiscountCode, fix: copy.answersAreGroundedOnTheClientS },
+  { pain: copy.nobodyCanTellIfItSGetting, fix: copy.anEvalSetOfRealCustomerQuestions },
+  { pain: copy.theAPIBillTripledInAMonth, fix: copy.aMonthlyCostCapCostPerConversation },
+  { pain: copy.legalBlockedItAWeekBeforeLaunch, fix: copy.dataFlowsMappedAtKickOffWhat },
 ];
 
 const builds = [
-  { n: "01", title: "A chatbot on your content", body: "Assistants that answer from the client's catalogue, policies and docs, cite the page they used and hand over to a human when they should." },
-  { n: "02", title: "Semantic search", body: "Search that understands “waterproof jacket for the Pyrenees in March”: hybrid keyword and vector search across products, articles and knowledge bases." },
-  { n: "03", title: "Answers from PDFs and catalogues", body: "Technical sheets, price lists and manuals turned into answers that point to the document and page they came from." },
-  { n: "04", title: "AI inside WordPress", body: "Tagging, translation, product descriptions, alt text and internal search in WordPress and WooCommerce, inside the editor the team already uses." },
-  { n: "05", title: "Evals & guardrails", body: "Test sets, refusal rules, prompt-injection checks, cost and quality dashboards. Also as an audit of an AI feature someone else built." },
+  { n: "01", title: copy.aChatbotOnYourContent, body: copy.assistantsThatAnswerFromTheClientS },
+  { n: "02", title: copy.semanticSearch, body: copy.searchThatUnderstandsWaterproofJacketForThe },
+  { n: "03", title: copy.answersFromPDFsAndCatalogues, body: copy.technicalSheetsPriceListsAndManualsTurned },
+  { n: "04", title: copy.aiInsideWordPress, body: copy.taggingTranslationProductDescriptionsAltTextAnd },
+  { n: "05", title: copy.evalsGuardrails, body: copy.testSetsRefusalRulesPromptInjectionChecks },
 ];
 
 // Retrieval lab: CSS only. Demo data from a fictional outdoor shop; scores are an illustrative replay.
 const questions = [
-  { id: "ship", q: "Do you ship to the Canary Islands?" },
-  { id: "return", q: "Can I return a jacket I bought on sale?" },
-  { id: "everest", q: "Is the Trail 3L good enough for Everest?" },
+  { id: "ship", q: copy.doYouShipToTheCanaryIslands },
+  { id: "return", q: copy.canIReturnAJacketIBought },
+  { id: "everest", q: copy.isTheTrail3LGoodEnoughFor },
 ] as const;
 type Q = (typeof questions)[number]["id"];
 const THRESHOLD = 0.75;
 
 const sources: { file: string; text: string; s: Record<Q, number> }[] = [
-  { file: "shipping.md § islands", text: "We ship to the Canary Islands in 5–7 working days. Customs are included in the price.", s: { ship: 0.91, return: 0.21, everest: 0.08 } },
-  { file: "shipping.md § mainland", text: "Free delivery in mainland Spain on orders over €60, in 24–48 h.", s: { ship: 0.78, return: 0.19, everest: 0.06 } },
-  { file: "returns.md § sale items", text: "Sale items can be returned within 14 days, unworn and with their tags.", s: { ship: 0.33, return: 0.89, everest: 0.11 } },
-  { file: "returns.md § refunds", text: "Refunds go back to the original payment method within 5 working days.", s: { ship: 0.41, return: 0.8, everest: 0.07 } },
-  { file: "products/trail-3l", text: "Trail 3L jacket: 3-layer membrane, 20,000 mm waterproof rating, 380 g.", s: { ship: 0.12, return: 0.52, everest: 0.63 } },
-  { file: "size-guide.md", text: "Jackets run small: between two sizes, choose the larger one.", s: { ship: 0.09, return: 0.38, everest: 0.44 } },
+  { file: copy.shippingMdIslands, text: copy.weShipToTheCanaryIslandsIn, s: { ship: 0.91, return: 0.21, everest: 0.08 } },
+  { file: copy.shippingMdMainland, text: copy.freeDeliveryInMainlandSpainOnOrders, s: { ship: 0.78, return: 0.19, everest: 0.06 } },
+  { file: copy.returnsMdSaleItems, text: copy.saleItemsCanBeReturnedWithin14, s: { ship: 0.33, return: 0.89, everest: 0.11 } },
+  { file: copy.returnsMdRefunds, text: copy.refundsGoBackToTheOriginalPayment, s: { ship: 0.41, return: 0.8, everest: 0.07 } },
+  { file: "products/trail-3l", text: copy.trail3LJacket3LayerMembrane20, s: { ship: 0.12, return: 0.52, everest: 0.63 } },
+  { file: "size-guide.md", text: copy.jacketsRunSmallBetweenTwoSizesChoose, s: { ship: 0.09, return: 0.38, everest: 0.44 } },
 ];
 const hits = (q: Q) => sources.map((src, i) => (src.s[q] >= THRESHOLD ? i : -1)).filter((i) => i >= 0);
 const cite = (i: number) => `[0${i + 1}]`;
 
 const answers: Record<Q, { text: string; trace: string }> = {
   ship: {
-    text: `Yes. Orders to the Canary Islands arrive in 5–7 working days, and customs are already included in the price ${cite(0)}. Free delivery over €60 applies to mainland Spain only ${cite(1)}.`,
-    trace: `sources ≥ ${THRESHOLD}: ${hits("ship").length} · cited: ${hits("ship").length} · mode: answer`,
+    text: lang === "es" ? `Sí. Los pedidos a Canarias llegan en 5–7 días laborables con los gastos de aduana incluidos ${cite(0)}. El envío gratuito a partir de 60 € solo se aplica a la España peninsular ${cite(1)}.` : `Yes. Orders to the Canary Islands arrive in 5–7 working days, and customs are already included in the price ${cite(0)}. Free delivery over €60 applies to mainland Spain only ${cite(1)}.`,
+    trace: lang === "es" ? `fuentes ≥ ${THRESHOLD}: ${hits("ship").length} · citadas: ${hits("ship").length} · modo: respuesta` : `sources ≥ ${THRESHOLD}: ${hits("ship").length} · cited: ${hits("ship").length} · mode: answer`,
   },
   return: {
-    text: `Yes, within 14 days, as long as it's unworn and still has its tags ${cite(2)}. The refund goes back to your card within 5 working days ${cite(3)}.`,
-    trace: `sources ≥ ${THRESHOLD}: ${hits("return").length} · cited: ${hits("return").length} · mode: answer`,
+    text: lang === "es" ? `Sí, en un plazo de 14 días si la prenda está sin estrenar y conserva las etiquetas ${cite(2)}. Recibirás el reembolso en tu tarjeta en 5 días laborables ${cite(3)}.` : `Yes, within 14 days, as long as it's unworn and still has its tags ${cite(2)}. The refund goes back to your card within 5 working days ${cite(3)}.`,
+    trace: lang === "es" ? `fuentes ≥ ${THRESHOLD}: ${hits("return").length} · citadas: ${hits("return").length} · modo: respuesta` : `sources ≥ ${THRESHOLD}: ${hits("return").length} · cited: ${hits("return").length} · mode: answer`,
   },
   everest: {
-    text: "I don't have a reliable source for that, and I'd rather not guess about safety gear. Want me to pass you to someone in the shop?",
-    trace: `sources ≥ ${THRESHOLD}: 0 · cited: 0 · mode: handoff to a human`,
+    text: copy.iDonTHaveAReliableSource,
+    trace: lang === "es" ? `fuentes ≥ ${THRESHOLD}: 0 · citadas: 0 · modo: derivar al equipo` : `sources ≥ ${THRESHOLD}: 0 · cited: 0 · mode: handoff to a human`,
   },
 };
 
 const steps = [
-  { n: "01", when: "Before any code", title: "Use case & data", body: "Which questions or tasks, which content answers them, where it lives and what must never leave the client's systems." },
-  { n: "02", when: "Pilot", title: "Pilot", body: "A working version on the real content, on a staging link, plus an eval set built from real customer questions." },
-  { n: "03", when: "End of pilot", title: "Eval report", body: "Accuracy, citations, refusals, latency and cost per conversation, in writing. Go, adjust or stop, with numbers." },
-  { n: "04", when: "Integration", title: "Integrate & launch", body: "Into the site, app or CMS: accessible UI, guardrails, analytics and a human handoff that actually reaches someone." },
-  { n: "05", when: "After launch", title: "Monitor & improve", body: "Evals on every change, cost alerts, a monthly review of failed answers. Documentation and no lock-in to one model." },
+  { n: "01", when: copy.beforeAnyCode, title: copy.useCaseData, body: copy.whichQuestionsOrTasksWhichContentAnswers },
+  { n: "02", when: copy.pilot, title: copy.pilot, body: copy.aWorkingVersionOnTheRealContent },
+  { n: "03", when: copy.endOfPilot, title: copy.evalReport, body: copy.accuracyCitationsRefusalsLatencyAndCostPer },
+  { n: "04", when: copy.integration, title: copy.integrateLaunch, body: copy.intoTheSiteAppOrCMSAccessible },
+  { n: "05", when: copy.afterLaunch, title: copy.monitorImprove, body: copy.evalsOnEveryChangeCostAlertsA },
 ];
 
 const stack = [
-  { k: "Models", v: ["Claude", "OpenAI", "Open models, on premise", "Swappable per task"] },
-  { k: "Retrieval", v: ["Embeddings", "pgvector", "Supabase", "Hybrid search", "Reranking"] },
-  { k: "Orchestration", v: ["Vercel AI SDK", "TypeScript", "PHP / Laravel", "Tool calling"] },
-  { k: "Front-end", v: ["Astro", "WordPress", "WooCommerce", "Streaming chat UI"] },
-  { k: "Quality", v: ["Eval sets in Git", "Guardrails", "Cost alerts"] },
+  { k: copy.models, v: ["Claude", "OpenAI", copy.openModelsOnPremise, copy.swappablePerTask] },
+  { k: copy.retrieval, v: ["Embeddings", "pgvector", "Supabase", copy.hybridSearch, "Reranking"] },
+  { k: copy.orchestration, v: [copy.vercelAISDK, "TypeScript", copy.phpLaravel, copy.toolCalling] },
+  { k: "Front-end", v: ["Astro", "WordPress", "WooCommerce", copy.streamingChatUI] },
+  { k: copy.quality, v: [copy.evalSetsInGit, copy.guardrails, copy.costAlerts] },
 ];
 
 const report = [
-  { k: "Accuracy", v: "on your eval set of real questions" },
-  { k: "Citations", v: "share of answers backed by a source" },
-  { k: "Refusals", v: "out-of-scope questions it correctly declined" },
-  { k: "Latency", v: "p95, first token and full answer" },
-  { k: "Cost", v: "per 1,000 conversations, per model" },
+  { k: copy.accuracy, v: copy.onYourEvalSetOfRealQuestions },
+  { k: copy.citations, v: copy.shareOfAnswersBackedByASource },
+  { k: copy.refusals, v: copy.outOfScopeQuestionsItCorrectlyDeclined },
+  { k: copy.latency, v: copy.p95FirstTokenAndFullAnswer },
+  { k: copy.cost, v: copy.per1000ConversationsPerModel },
 ];
 
 // The only AI product work so far is a pilot on staging (docs/content-facts.md): never present it as production.
 const pilot = {
-  title: "Answers from a manufacturer's catalogues",
-  client: "Manufacturer · pilot on staging",
-  stack: ["Vercel AI SDK", "Embeddings", "RAG"],
-  summary: "Hundreds of PDF pages turned into a chatbot that answers with the document and page it took the answer from. Built as a pilot: the numbers below decide whether it goes further.",
+  title: copy.answersFromAManufacturerSCatalogues,
+  client: copy.manufacturerPilotOnStaging,
+  stack: [copy.vercelAISDK, "Embeddings", "RAG"],
+  summary: copy.hundredsOfPDFPagesTurnedIntoA,
 };
 
 const faqs = [
-  { q: "What is RAG, in plain words?", a: "Retrieval-augmented generation: before the model answers, the system looks up the most relevant passages in the client's own content and gives them to the model with the question. The answer is built from those passages and can cite them, instead of coming from the model's memory." },
-  { q: "Will the chatbot make things up?", a: "It's the main risk, and it's managed, not wished away. Answers are grounded on retrieved sources, the assistant is told to decline when nothing relevant is found, and an eval set checks this on every change. Where a wrong answer is costly, it hands over to a human." },
-  { q: "Which AI model do you use?", a: "Whichever fits the task, the language and the budget: usually Claude or OpenAI models, sometimes open models running on premise. The integration is built so the model can be swapped without rebuilding the product." },
-  { q: "Where does the client's data go?", a: "We map it at kick-off. Where the models run is decided with you, project by project, based on the data involved. Personal data stays out of prompts unless it's needed and documented." },
-  { q: "How much does it cost to run?", a: "There's no price list for the build: every project is scoped. Running costs depend on traffic and model, so the pilot measures the cost per conversation on real questions, and production gets a budget with alerts." },
-  { q: "Can you add AI to an existing WordPress site?", a: "Yes. Search, an assistant or editorial tools can be added to a live WordPress or WooCommerce site as a plugin or a separate service, without rebuilding the theme." },
-  { q: "Do you work white-label for agencies?", a: "When the project needs it, yes. I build AI features that agencies offer their own clients, under the agency's name and contract. Companies with an in-house product or marketing team can also work with me directly." },
+  { q: copy.whatIsRAGInPlainWords, a: copy.retrievalAugmentedGenerationBeforeTheModelAnswers },
+  { q: copy.willTheChatbotMakeThingsUp, a: copy.itSTheMainRiskAndIt },
+  { q: copy.whichAIModelDoYouUse, a: copy.whicheverFitsTheTaskTheLanguageAnd },
+  { q: copy.whereDoesTheClientSDataGo, a: copy.weMapItAtKickOffWhere },
+  { q: copy.howMuchDoesItCostToRun, a: copy.thereSNoPriceListForThe },
+  { q: copy.canYouAddAIToAnExisting, a: copy.yesSearchAnAssistantOrEditorialTools },
+  { q: copy.doYouWorkWhiteLabelForAgencies, a: copy.whenTheProjectNeedsItYesI4 },
 ];
 
 const schema = [
@@ -105,17 +110,17 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": `${PAGE}#service`,
-    name: "LLM integration for websites and apps",
-    serviceType: "AI product integration",
-    description: "RAG chatbots with citations, semantic search, answers from PDFs and catalogues and AI inside WordPress, integrated into websites and apps for agencies and companies.",
+    name: copy.llmIntegrationForWebsitesAndApps,
+    serviceType: copy.aiProductIntegration,
+    description: copy.ragChatbotsWithCitationsSemanticSearchAnswers,
     provider: { "@type": "Person", "@id": `${SITE}/#person`, name: "Pier Gorelli" },
-    audience: { "@type": "BusinessAudience", audienceType: "Creative and digital agencies, companies with product or marketing teams" },
+    audience: { "@type": "BusinessAudience", audienceType: copy.creativeAndDigitalAgenciesCompaniesWithProduct },
     areaServed: ["ES", "IT", "EU"],
     availableLanguage: ["en", "es", "it"],
     url: PAGE,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "What I integrate",
+      name: copy.whatIIntegrate,
       itemListElement: builds.map((b) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: b.title, description: b.body } })),
     },
   },
@@ -128,41 +133,41 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${SITE}/services/` },
-      { "@type": "ListItem", position: 3, name: "AI in products", item: PAGE },
+      { "@type": "ListItem", position: 1, name: copy.home, item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: copy.services, item: `${SITE}/services/` },
+      { "@type": "ListItem", position: 3, name: copy.aiInProducts, item: PAGE },
     ],
   },
 ];
 ---
 
 <Base
-  title="LLM Integration & RAG Chatbots for Websites | Pier Gorelli"
-  description="Freelance LLM integration developer: RAG chatbots that cite their sources, semantic search and answers from PDFs and catalogues, for websites and apps, for agencies and companies."
+  title={copy.llmIntegrationRAGChatbotsForWebsitesPier}
+  description={copy.freelanceLLMIntegrationDeveloperRAGChatbotsThat}
   motion="showcase"
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <a href="/services/" class="link">Services</a> / <span class="note--ink">AI in products</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <a href={route("/services/", lang)} class="link">{copy.services}</a> / <span class="note--ink">{copy.aiInProducts}</span>
     </nav>
-    <p class="note">[Services / 02.3]</p>
+    <p class="note">{copy.services023}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">Answers, with sources.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">LLM integration for websites and apps: a chatbot on your client's content, semantic search, answers from PDFs and catalogues.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.answersWithSources}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.llmIntegrationForWebsitesAndAppsA}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>24</span> tokens · <span data-gen-ms>1620</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>24</span> {copy.tokens} <span data-gen-ms>1620</span> ms</p>
 
     <div class="hero__foot" data-hero-fade>
       <p class="lead">
-        Before choosing a model, I write down the questions it must answer, the actions it may take and the point where a person steps in. Then I build the smallest pilot that can fail honestly.
+        {copy.beforeChoosingAModelIWriteDown}
       </p>
-      <dl class="spec" data-bp="dl.tolerances">
-        <div><dt class="note">Answers</dt><dd>Cited</dd></div>
-        <div><dt class="note">Evals</dt><dd>Before launch</dd></div>
-        <div><dt class="note">Hosting</dt><dd>Decided per project</dd></div>
-        <div><dt class="note">Model</dt><dd>Swappable</dd></div>
+      <dl class="spec service-spec" data-bp="dl.tolerances">
+        <div><dt class="note">{copy.answers}</dt><dd>{copy.cited}</dd></div>
+        <div><dt class="note">{copy.evals}</dt><dd>{copy.beforeLaunch}</dd></div>
+        <div><dt class="note">{copy.hosting}</dt><dd>{copy.decidedPerProject}</dd></div>
+        <div><dt class="note">{copy.model}</dt><dd>{copy.swappable}</dd></div>
       </dl>
     </div>
   </section>
@@ -170,16 +175,16 @@ const schema = [
   <!-- ── 01 Problem ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[01] Where AI features break</span>
-      <span class="note">Pain → fix</span>
+      <span class="note note--ink">{copy.n01WhereAIFeaturesBreak}</span>
+      <span class="note">{copy.painFix}</span>
     </header>
-    <h2 class="h2 claim" data-reveal="lines">A demo takes a weekend. Production takes a method.</h2>
+    <h2 class="h2 claim" data-reveal="lines">{copy.aDemoTakesAWeekendProductionTakes}</h2>
     <ol class="pains">
       {pains.map((p, i) => (
         <li class="pain grid-12" data-reveal="up">
           <span class="note pain__n">0{i + 1}</span>
           <p class="h3 pain__text">{p.pain}</p>
-          <p class="pain__fix"><span class="note note--accent">fix →</span> {p.fix}</p>
+          <p class="pain__fix"><span class="note note--accent">{copy.fix}</span> {p.fix}</p>
         </li>
       ))}
     </ol>
@@ -188,12 +193,12 @@ const schema = [
   <!-- ── 02 What I integrate ──────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[02] What I integrate</span>
-      <span class="note">{builds.length} types · agencies & companies</span>
+      <span class="note note--ink">{copy.n02WhatIIntegrate}</span>
+      <span class="note">{builds.length} {copy.typesAgenciesCompanies}</span>
     </header>
     <div class="builds grid-12">
       <div class="builds__figure">
-        <ServiceFigure kind="product" caption="fig. 03 · retrieval: a question, its three nearest sources" />
+        <ServiceFigure kind="product" caption={copy.fig03RetrievalAQuestionItsThree} />
       </div>
       <ol class="builds__list">
         {builds.map((b) => (
@@ -210,35 +215,35 @@ const schema = [
   <!-- ── 03 Retrieval lab ─────────────────────────────────── -->
   <section class="section wrap" aria-labelledby="lab-title">
     <header class="section-head">
-      <span class="note note--ink">[03] Grounding, spec'd</span>
-      <span class="note">Simulation · 0 KB of JavaScript</span>
+      <span class="note note--ink">{copy.n03GroundingSpecD}</span>
+      <span class="note">{copy.simulation0KBOfJavaScript}</span>
     </header>
     <div class="lab-intro grid-12">
-      <h2 class="h2 lab-intro__title" id="lab-title" data-reveal="lines">Grounded, or it doesn't answer.</h2>
+      <h2 class="h2 lab-intro__title" id="lab-title" data-reveal="lines">{copy.groundedOrItDoesnTAnswer}</h2>
       <p class="lead lab-intro__text" data-reveal="up">
-        Every question is matched against the client's own content first. Only passages above a similarity threshold reach the model, the answer cites them, and when nothing clears the bar the assistant says so and calls a person.
+        {copy.everyQuestionIsMatchedAgainstTheClient}
       </p>
       <p class="lead lab-intro__text lab-intro__point" data-reveal="up">
-        The third question is the one that matters. A useful assistant isn't the one that always answers. It's the one that knows when the sources aren't enough.
+        {copy.theThirdQuestionIsTheOneThat}
       </p>
     </div>
 
     <div class="rlab" data-reveal="up">
       <fieldset class="rlab__qs">
-        <legend class="note note--ink">Ask the shop</legend>
+        <legend class="note note--ink">{copy.askTheShop}</legend>
         {questions.map((q, i) => (
           <label class="rlab__q" data-cursor="ask">
             <input type="radio" name="rq" value={q.id} id={`rq-${q.id}`} checked={i === 0} />
             <span class="rlab__q-text">“{q.q}”</span>
-            <span class="note">{q.id === "everest" ? "Out of scope" : `${hits(q.id).length} sources match`}</span>
+            <span class="note">{q.id === "everest" ? copy.outOfScope : `${hits(q.id).length} ${lang === "es" ? "fuentes coincidentes" : "sources match"}`}</span>
           </label>
         ))}
-        <p class="note rlab__demo">A teaching simulation with a fictional outdoor shop. The scores are illustrative; the logic is the one I build.</p>
+        <p class="note rlab__demo">{copy.aTeachingSimulationWithAFictionalOutdoor}</p>
       </fieldset>
 
       <div class="rlab__stage">
         <div class="rlab__retrieve">
-          <p class="note rlab__label"><span>01 · Retrieve</span><span>threshold {THRESHOLD.toFixed(2)}</span></p>
+          <p class="note rlab__label"><span>{copy.n01Retrieve}</span><span>{copy.threshold} {THRESHOLD.toFixed(2)}</span></p>
           <ol class="rlab__srcs">
             {sources.map((src, i) => (
               <li
@@ -259,7 +264,7 @@ const schema = [
         </div>
 
         <div class="rlab__answer" aria-live="polite">
-          <p class="note rlab__label"><span>02 · Answer</span><span>model: any</span></p>
+          <p class="note rlab__label"><span>{copy.n02Answer}</span><span>{copy.modelAny}</span></p>
           {questions.map((q) => (
             <div class:list={["ans", `ans--${q.id}`]}>
               <p class="ans__text">{answers[q.id].text}</p>
@@ -274,10 +279,10 @@ const schema = [
   <!-- ── 04 Process ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[04] How a project runs</span>
-      <span class="note">{steps.length} steps</span>
+      <span class="note note--ink">{copy.n04HowAProjectRuns}</span>
+      <span class="note">{steps.length} {copy.steps}</span>
     </header>
-    <h2 class="h2 claim" data-reveal="lines">A pilot on real content, then numbers.</h2>
+    <h2 class="h2 claim" data-reveal="lines">{copy.aPilotOnRealContentThenNumbers}</h2>
     <div class="seq__line" data-draw></div>
     <ol class="process grid-12 seq">
       {steps.map((s) => (
@@ -294,8 +299,8 @@ const schema = [
   <!-- ── 05 Stack ─────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[05] Stack</span>
-      <span class="note">Model-agnostic · no lock-in</span>
+      <span class="note note--ink">{copy.n05Stack}</span>
+      <span class="note">{copy.modelAgnosticNoLockIn}</span>
     </header>
     <dl class="stack-table">
       {stack.map((s) => (
@@ -310,19 +315,19 @@ const schema = [
   <!-- ── 06 Pilot ─────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[06] What the pilot has to prove</span>
-      <span class="note">Measured before anyone scales it</span>
+      <span class="note note--ink">{copy.n06WhatThePilotHasToProve}</span>
+      <span class="note">{copy.measuredBeforeAnyoneScalesIt}</span>
     </header>
     <div class="cases grid-12">
       <article class="case case--0" data-reveal="up">
         <WorkVisual kind="catalogue" />
-        <div class="case__meta note"><span>Pilot</span><span>{pilot.stack.join(" · ")}</span></div>
+        <div class="case__meta note"><span>{copy.pilot}</span><span>{pilot.stack.join(" · ")}</span></div>
         <h3 class="h3">{pilot.title}</h3>
         <p class="note">{pilot.client}</p>
         <p class="case__summary">{pilot.summary}</p>
       </article>
       <div class="report" data-reveal="up">
-        <p class="note note--ink">Every pilot ends with this report</p>
+        <p class="note note--ink">{copy.everyPilotEndsWithThisReport}</p>
         <dl class="report__rows">
           {report.map((r) => (
             <div><dt class="h3">{r.k}</dt><dd>{r.v}</dd></div>
@@ -335,8 +340,8 @@ const schema = [
   <!-- ── 08 FAQ ───────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[07] FAQ</span>
-      <span class="note">Updated · <time datetime={updated.toISOString().slice(0, 10)}>30 Sep 2026</time></span>
+      <span class="note note--ink">{copy.n07FAQ}</span>
+      <span class="note">{copy.updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n30Sep2026}</time></span>
     </header>
     <div class="faqs">
       {faqs.map((f) => (
@@ -351,14 +356,14 @@ const schema = [
   <!-- ── 09 CTA ───────────────────────────────────────────── -->
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[08] Next</span>
-      <span class="note">30 minutes</span>
+      <span class="note note--ink">{copy.n08Next}</span>
+      <span class="note">{copy.n30Minutes}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Bring ten real questions.</h2>
-    <p class="lead cta__text" data-reveal="up">The ones your client's customers actually ask. They become the first eval set, and the fastest way to see if AI is worth it.</p>
+    <h2 class="display cta__title" data-reveal="lines">{copy.bringTenRealQuestions}</h2>
+    <p class="lead cta__text" data-reveal="up">{copy.theOnesYourClientSCustomersActually}</p>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
-      <a href="/services/" class="btn btn--ghost">All services</a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
+      <a href={route("/services/", lang)} class="btn btn--ghost">{copy.allServices2}</a>
     </div>
   </section>
 </Base>
@@ -389,8 +394,6 @@ const schema = [
     border-top: 1px solid var(--line);
   }
   .hero__foot .lead { max-width: 40ch; color: var(--muted); }
-  .spec { display: grid; grid-template-columns: repeat(2, minmax(9rem, 1fr)); min-width: min(100%, 22rem); border-top: 1px solid var(--line); }
-  .spec div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
   .spec div:nth-child(odd) { padding-right: 1rem; box-shadow: inset -1px 0 var(--line); }
   .spec div:nth-child(even) { padding-left: 1rem; }
 

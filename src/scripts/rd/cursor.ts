@@ -68,11 +68,13 @@ export function initCursor(): () => void {
     hovering = el;
     root.classList.toggle("is-hover", !!el);
     if (el) {
-      label.textContent =
+      const action =
         el.dataset.cursor ??
         (el.tagName === "A" && (el as HTMLAnchorElement).href.startsWith("mailto:") ? "write" :
          el.tagName === "A" && (el as HTMLAnchorElement).origin !== location.origin ? "visit ↗" :
          el.tagName === "A" ? "open →" : "click");
+      const spanish: Record<string, string> = { write: "escribir", "visit ↗": "visitar ↗", "open →": "abrir →", click: "clic", ask: "preguntar", play: "iniciar", select: "elegir" };
+      label.textContent = document.documentElement.lang === "es" ? spanish[action] ?? action : action;
     }
   };
 

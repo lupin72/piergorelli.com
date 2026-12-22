@@ -1,0 +1,7 @@
+---
+import Page from "../../../blog/topic/[pillar].astro";
+import { topicPaths } from "../../../../lib/blog";
+
+export const getStaticPaths = () => topicPaths("es");
+---
+<Page {...Astro.props} />

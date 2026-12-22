@@ -3,7 +3,7 @@ title: 'Creating a custom n8n Node for WordPress: managing Custom Post Types'
 pubDate: 2025-06-09
 description: 'Learn how to build a custom n8n node for WordPress to support Custom Post Types (CPTs), handle REST API pagination, and improve automation workflows without relying on HTTP requests.'
 author: 'Pier Gorelli'
-cover: "./images/n8n-nodes.png"
+cover: "../images/n8n-nodes.png"
 alt: 'n8n workflow canvas with custom nodes'
 tags: ["n8n", "node", "automation", "WordPress"]
 ---
@@ -142,7 +142,7 @@ To test the node on an n8n installation:
 
 ## Screenshot
 
-![Wordpress new node in action](./images/wordpress-cpt-full.png)
+![Wordpress new node in action](../images/wordpress-cpt-full.png)
 
 ## Conclusions
 

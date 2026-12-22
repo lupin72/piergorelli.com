@@ -20,7 +20,7 @@ const externalLinks = {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://piergorelli.com',
-  integrations: [sitemap({ filter: (page) => !page.includes('/contact/thanks/') && !page.includes('/services/wordpress-redesign/') })],
+  integrations: [sitemap({ filter: (page) => !/\/(contact\/thanks|contacto\/gracias|services\/wordpress-redesign|servicios\/rediseno-wordpress|404)\/?$/.test(page) })],
   // github-dark-default: comments are 6.2:1 on its background (github-dark's are 3:1, below WCAG 1.4.3)
   markdown: { shikiConfig: { theme: 'github-dark-default' }, processor: satteri({ hastPlugins: [externalLinks] }) },
   vite: {

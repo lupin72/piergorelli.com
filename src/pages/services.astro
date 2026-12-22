@@ -1,7 +1,12 @@
 ---
+import { route, languageOf } from "../i18n/routes";
+import { messages } from "../i18n/messages";
 import { CAL_URL } from "../data/site";
 import Base from "../layouts/Base.astro";
 import ServiceFigure from "../components/rd/ServiceFigure.astro";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 const SITE = "https://piergorelli.com";
 const updated = new Date("2026-09-30");
@@ -10,116 +15,116 @@ const services = [
   {
     id: "web-development",
     n: "01",
-    title: "Web development for agencies",
-    short: "Web development",
-    href: "/services/web-development-for-agencies/",
-    figure: { kind: "web" as const, caption: "fig. 01 · motion curve on a 12-column grid" },
-    problem: "The pitch has motion, odd transitions and a deadline.",
-    body: "I prototype the part most likely to fail, agree the behaviour with the designer, then build the production site. Campaign sites, headless and classic CMS builds, web apps.",
+    title: copy.webDevelopmentForAgencies,
+    short: copy.webDevelopment,
+    href: route("/services/web-development-for-agencies/", lang),
+    figure: { kind: "web" as const, caption: copy.fig01MotionCurveOnA12 },
+    problem: copy.thePitchHasMotionOddTransitionsAnd,
+    body: copy.iPrototypeThePartMostLikelyTo,
     deliverables: [
-      "Animated front-ends with GSAP, WebGL and View Transitions, profiled for smoothness",
-      "Headless or classic CMS builds: Astro, WordPress, Drupal",
-      "Web apps, platforms and hybrid mobile apps (Laravel, Angular, Ionic)",
-      "Figma to code, pixel-faithful, with your designers in the loop",
-      "Technical SEO, Core Web Vitals and accessibility built in, not bolted on",
-      "Takeovers, rescues and maintenance of existing sites",
+      copy.animatedFrontEndsWithGSAPWebGLAnd,
+      copy.headlessOrClassicCMSBuildsAstroWordPress,
+      copy.webAppsPlatformsAndHybridMobileApps,
+      copy.figmaToCodePixelFaithfulWithYour,
+      copy.technicalSEOCoreWebVitalsAndAccessibility,
+      copy.takeoversRescuesAndMaintenanceOfExistingSites,
     ],
     tags: ["Astro", "GSAP", "WebGL", "WordPress", "Drupal", "Laravel"],
-    audience: "Agencies",
+    audience: copy.agencies,
   },
   {
     id: "ai-for-agencies",
     n: "02",
-    title: "AI for agencies",
-    short: "AI for agencies",
-    href: "/services/ai-for-agencies/",
-    figure: { kind: "automation" as const, caption: "fig. 02 · an image SEO skill with a human in the loop" },
-    problem: "Most agencies pay for AI licences that two people use.",
-    body: "I train the team on its own projects, then build the skills and tool connections that are missing. One of them now writes file names, alt text and captions for hundreds of images a day, with a person reviewing every result.",
+    title: copy.aiForAgencies,
+    short: copy.aiForAgencies,
+    href: route("/services/ai-for-agencies/", lang),
+    figure: { kind: "automation" as const, caption: copy.fig02AnImageSEOSkillWith },
+    problem: copy.mostAgenciesPayForAILicencesThat,
+    body: copy.iTrainTheTeamOnItsOwn,
     deliverables: [
-      "Hands-on sessions on Claude Code and the tools you already pay for",
-      "Custom skills, instructions and MCP connections to your data",
-      "Advice on where AI pays off, where it doesn't, and which tools to pick",
-      "Ground rules for client data and confidentiality",
-      "Written guides and a named owner inside the agency",
+      copy.handsOnSessionsOnClaudeCodeAnd,
+      copy.customSkillsInstructionsAndMCPConnectionsTo,
+      copy.adviceOnWhereAIPaysOffWhere,
+      copy.groundRulesForClientDataAndConfidentiality,
+      copy.writtenGuidesAndANamedOwnerInside,
     ],
-    tags: ["Claude Code", "Codex", "Skills & subagents", "MCP", "Search Console", "WordPress"],
-    audience: "Agency teams",
+    tags: [copy.claudeCode, "Codex", copy.skillsSubagents, "MCP", copy.searchConsole, "WordPress"],
+    audience: copy.agencyTeams,
   },
   {
     id: "ai-in-products",
     n: "03",
-    title: "AI in products",
-    short: "AI in products",
-    href: "/services/ai-product-integration/",
-    figure: { kind: "product" as const, caption: "fig. 03 · retrieval: a question, its three nearest sources" },
-    problem: "When a client asks for a chatbot, I ask what it should know, what it may do and what a wrong answer would cost.",
-    body: "The pilot is built around those answers: a chatbot on your client's content, semantic search, or answers from PDFs and catalogues that point to the page they came from. For agencies, or direct for companies.",
+    title: copy.aiInProducts,
+    short: copy.aiInProducts,
+    href: route("/services/ai-product-integration/", lang),
+    figure: { kind: "product" as const, caption: copy.fig03RetrievalAQuestionItsThree },
+    problem: copy.whenAClientAsksForAChatbot,
+    body: copy.thePilotIsBuiltAroundThoseAnswers,
     deliverables: [
-      "A written spec: the questions, the allowed actions, the point where a person steps in",
-      "A chatbot on site content, with sources",
-      "Semantic search across catalogues, docs and knowledge bases",
-      "Answers from PDFs and catalogues, with document and page",
-      "An evaluation set, guardrails and a monthly cost cap",
+      copy.aWrittenSpecTheQuestionsTheAllowed,
+      copy.aChatbotOnSiteContentWithSources,
+      copy.semanticSearchAcrossCataloguesDocsAndKnowledge,
+      copy.answersFromPDFsAndCataloguesWithDocument,
+      copy.anEvaluationSetGuardrailsAndAMonthly,
     ],
-    tags: ["Claude", "OpenAI", "Vercel AI SDK", "pgvector", "Supabase", "WordPress"],
-    audience: "Agencies & companies",
+    tags: ["Claude", "OpenAI", copy.vercelAISDK, "pgvector", "Supabase", "WordPress"],
+    audience: copy.agenciesCompanies,
   },
   {
     id: "wordpress-redesign",
     n: "04",
-    title: "WordPress redesign for small businesses",
-    short: "WordPress redesign",
-    href: "/services/wordpress-redesign/",
-    figure: { kind: "web" as const, caption: "fig. 04 · a new layout on a 12-column grid" },
-    problem: "Your WordPress site works fine. Fine is the problem.",
-    body: "From Well… to WOW. You send me your site's address and get a written estimate within 3 working days. Redesigns start from €1,500. I build two working home pages, you pick one, and I develop it into your new theme.",
+    title: copy.wordpressRedesignForSmallBusinesses,
+    short: copy.wordpressRedesign,
+    href: route("/services/wordpress-redesign/", lang),
+    figure: { kind: "web" as const, caption: copy.fig04ANewLayoutOnA },
+    problem: copy.yourWordPressSiteWorksFineFineIs,
+    body: copy.fromWellToWOWYouSendMe,
     deliverables: [
-      "Two working home page concepts to choose from",
-      "A new theme on Sage and native Gutenberg blocks, with your content migrated",
-      "A guide to your site, with colours, fonts and blocks documented",
-      "Lighthouse 100 on Accessibility, Best Practices and SEO, 95+ on mobile Performance, on written conditions",
-      "WCAG 2.2 AA on the pages and forms I create",
-      "60 days of theme fixes after delivery",
+      copy.twoWorkingHomePageConceptsToChoose,
+      copy.aNewThemeOnSageAndNative,
+      copy.aGuideToYourSiteWithColours,
+      copy.lighthouse100OnAccessibilityBestPracticesAnd,
+      copy.wcag22AAOnThePages,
+      copy.n60DaysOfThemeFixesAfterDelivery,
     ],
-    tags: ["WordPress", "Sage", "Gutenberg", "WCAG 2.2 AA", "Lighthouse"],
-    audience: "Small businesses",
+    tags: ["WordPress", "Sage", "Gutenberg", copy.wcag22AA, "Lighthouse"],
+    audience: copy.smallBusinesses,
   },
 ];
 
 const matcher = [
-  { need: "You won a pitch with a motion-heavy concept and have no one to build it.", to: 0 },
-  { need: "Your WordPress or Drupal site is slow, fragile, or nobody dares touch it.", to: 0 },
-  { need: "Your team has AI licences, but most people still work the old way.", to: 1 },
-  { need: "Leadership wants an AI plan and nobody knows where to start.", to: 1 },
-  { need: "A client asked for a chatbot that actually knows their products.", to: 2 },
-  { need: "You want AI features to offer your clients.", to: 2 },
+  { need: copy.youWonAPitchWithAMotion, to: 0 },
+  { need: copy.yourWordPressOrDrupalSiteIsSlow, to: 0 },
+  { need: copy.yourTeamHasAILicencesButMost, to: 1 },
+  { need: copy.leadershipWantsAnAIPlanAndNobody, to: 1 },
+  { need: copy.aClientAskedForAChatbotThat, to: 2 },
+  { need: copy.youWantAIFeaturesToOfferYour, to: 2 },
 ];
 
 const standards = [
-  { k: "Performance", v: "A budget agreed at kick-off, measured again before launch. Lighthouse 95+ is the target on my standard stacks." },
-  { k: "Motion", v: "Every animation is profiled for smoothness before it ships." },
-  { k: "Accessibility", v: "Keyboard, focus, contrast, semantics and reduced motion, checked on the finished interface. Target WCAG 2.1 AA." },
-  { k: "Technical SEO", v: "Rendering, metadata, structured data and redirects are part of the build." },
-  { k: "Handover", v: "Repository, setup notes and a CMS guide for the editors." },
-  { k: "Privacy", v: "NDA on request. Personal data anonymised wherever the project allows." },
+  { k: copy.performance, v: copy.aBudgetAgreedAtKickOffMeasured },
+  { k: copy.motion, v: copy.everyAnimationIsProfiledForSmoothnessBefore },
+  { k: copy.accessibility, v: copy.keyboardFocusContrastSemanticsAndReducedMotion },
+  { k: copy.technicalSEO, v: copy.renderingMetadataStructuredDataAndRedirectsAre },
+  { k: copy.handover, v: copy.repositorySetupNotesAndACMSGuide },
+  { k: copy.privacy, v: copy.ndaOnRequestPersonalDataAnonymisedWherever },
 ];
 
 const models = [
-  { n: "A", title: "Project", body: "A defined scope, a written quote, milestones and a staging link from week one." },
-  { n: "B", title: "Ongoing care", body: "Maintenance and evolutions: a monthly block of days, or billed as it comes up." },
-  { n: "C", title: "Audit", body: "A site audit with a written report and a prioritised roadmap your team can act on." },
-  { n: "D", title: "Training", body: "A hands-on session on your team's own projects, then written guides they keep." },
+  { n: "A", title: copy.project, body: copy.aDefinedScopeAWrittenQuoteMilestones },
+  { n: "B", title: copy.ongoingCare, body: copy.maintenanceAndEvolutionsAMonthlyBlockOf },
+  { n: "C", title: copy.audit, body: copy.aSiteAuditWithAWrittenReport },
+  { n: "D", title: copy.training, body: copy.aHandsOnSessionOnYourTeam },
 ];
 
 const faqs = [
-  { q: "Do you work white-label for agencies?", a: "When the project needs it, yes. I work under NDA, inside your tools and processes, and your client can deal only with your agency. Code, documentation and handover can carry your brand." },
-  { q: "Do you also work directly with companies?", a: "Yes, especially for maintenance and AI in products. Most of my ongoing work comes through agencies, but companies with an in-house marketing or product team work with me the same way." },
-  { q: "How do you price a project?", a: "There's no price list: every project is scoped. About two weeks after a call and your brief, I send a written quote with scope, milestones and dates. Ongoing care runs on a monthly block of days, or is billed as it comes up." },
-  { q: "Do you design, or only develop?", a: "I'm a developer who works alongside designers. I bring your Figma files to life, prototype motion early and flag what will be hard to build. When a project needs UI/UX from scratch, I bring in designers I trust." },
-  { q: "Can you take over an existing website?", a: "Yes. I start with a short technical audit (code, hosting, performance, security, SEO) so we both know what we're inheriting before anything changes." },
-  { q: "Which CMS do you recommend?", a: "The one your client's team will actually use. Astro with a headless CMS for fast, motion-heavy sites; WordPress when editors want familiarity and plugins; Drupal for complex, multi-site or enterprise setups." },
-  { q: "Where are you based?", a: "I'm in Valencia, Spain (CET), and I work remotely with agencies in Spain, Italy and the rest of Europe." },
+  { q: copy.doYouWorkWhiteLabelForAgencies, a: copy.whenTheProjectNeedsItYesI2 },
+  { q: copy.doYouAlsoWorkDirectlyWithCompanies, a: copy.yesEspeciallyForMaintenanceAndAIIn },
+  { q: copy.howDoYouPriceAProject, a: copy.thereSNoPriceListEveryProject },
+  { q: copy.doYouDesignOrOnlyDevelop, a: copy.iMADeveloperWhoWorksAlongside },
+  { q: copy.canYouTakeOverAnExistingWebsite, a: copy.yesIStartWithAShortTechnical },
+  { q: copy.whichCMSDoYouRecommend, a: copy.theOneYourClientSTeamWill },
+  { q: copy.whereAreYouBased, a: copy.iMInValenciaSpainCETAnd },
 ];
 
 const schema = [
@@ -127,7 +132,7 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     "@id": `${SITE}/#service`,
-    name: "Pier Gorelli | Web & AI development for creative agencies",
+    name: copy.pierGorelliWebAIDevelopmentForCreative,
     url: `${SITE}/services/`,
     founder: { "@type": "Person", "@id": `${SITE}/#person`, name: "Pier Gorelli" },
     address: { "@type": "PostalAddress", addressLocality: "Valencia", addressCountry: "ES" },
@@ -135,7 +140,7 @@ const schema = [
     knowsLanguage: ["en", "es", "it"],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Services",
+      name: copy.services,
       itemListElement: services.map((s) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Service", name: s.title, description: s.body, url: `${SITE}${s.href}` },
@@ -151,34 +156,34 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${SITE}/services/` },
+      { "@type": "ListItem", position: 1, name: copy.home, item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: copy.services, item: `${SITE}/services/` },
     ],
   },
 ];
 ---
 
 <Base
-  title="Web & AI Development Services for Agencies | Pier Gorelli"
-  description="Web development, AI training and LLM integration for creative agencies and companies. Senior freelance developer in Valencia."
+  title={copy.webAIDevelopmentServicesForAgenciesPier}
+  description={copy.webDevelopmentAITrainingAndLLMIntegration}
   motion="showcase"
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <span class="note--ink">Services</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <span class="note--ink">{copy.services}</span>
     </nav>
-    <p class="note">[Services / 02]</p>
+    <p class="note">{copy.services02}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">Plug me in.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">Web development, AI training and AI in products for creative agencies.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.plugMeIn}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.webDevelopmentAITrainingAndAIIn}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>21</span> tokens · <span data-gen-ms>1610</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>21</span> {copy.tokens} <span data-gen-ms>1610</span> ms</p>
 
     <div class="hero__foot" data-hero-fade>
       <p class="lead">
-        I work behind creative agencies on three kinds of problem: ambitious web builds, AI tools the team pays for but barely uses, and AI inside client products.
+        {copy.iWorkBehindCreativeAgenciesOnThree}
       </p>
       <ol class="jump" data-bp="ol.index">
         {services.map((s) => (
@@ -191,16 +196,16 @@ const schema = [
   <!-- ── 01 Services: one drawing sheet each ──────────────── -->
   <section class="section wrap" aria-labelledby="services-title">
     <header class="section-head">
-      <span class="note note--ink" id="services-title">[01] Services</span>
-      <span class="note">{services.length} sheets · rev. {updated.getFullYear()}</span>
+      <span class="note note--ink" id="services-title">{copy.n01Services}</span>
+      <span class="note">{services.length} {copy.sheetsRev} {updated.getFullYear()}</span>
     </header>
 
     {services.map((s) => (
       <article class="sheet grid-12" id={s.id} aria-labelledby={`${s.id}-title`}>
         <div class="sheet__title-block note" data-reveal="up">
-          <span>Sheet {s.n} / 0{services.length}</span>
-          <span>For · {s.audience}</span>
-          <span class="hide-sm">Scale 1 : 1</span>
+          <span>{copy.sheet} {s.n} / 0{services.length}</span>
+          <span>{copy.for} {s.audience}</span>
+          <span class="hide-sm">{copy.scale11}</span>
         </div>
 
         <div class="sheet__figure">
@@ -214,19 +219,19 @@ const schema = [
           <p class="h3 sheet__problem" data-reveal="lines">{s.problem}</p>
           <p class="sheet__text" data-reveal="up">{s.body}</p>
 
-          <h3 class="note note--ink sheet__label">What you get</h3>
+          <h3 class="note note--ink sheet__label">{copy.whatYouGet}</h3>
           <ul class="deliverables">
             {s.deliverables.map((d, j) => (
               <li data-reveal="up"><span class="note">{s.n}.{j + 1}</span>{d}</li>
             ))}
           </ul>
 
-          <ul class="stack sheet__tags" data-reveal="up" aria-label="Stack">
+          <ul class="stack sheet__tags" data-reveal="up" aria-label={copy.stack}>
             {s.tags.map((t) => <li>{t}</li>)}
           </ul>
 
           <a href={s.href} class="btn btn--ghost sheet__more" data-reveal="up">
-            {s.short} in detail <span class="arrow">→</span>
+            {s.short} {copy.inDetail} <span class="arrow">→</span>
           </a>
         </div>
       </article>
@@ -236,8 +241,8 @@ const schema = [
   <!-- ── 02 Matcher ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[02] Not sure where to start?</span>
-      <span class="note">If this sounds familiar →</span>
+      <span class="note note--ink">{copy.n02NotSureWhereToStart}</span>
+      <span class="note">{copy.ifThisSoundsFamiliar}</span>
     </header>
     <ul class="match">
       {matcher.map((m) => (
@@ -251,17 +256,17 @@ const schema = [
       ))}
     </ul>
     <p class="match__foot lead" data-reveal="up">
-      A bit of everything? That's normal. <a href="/contact/" class="link link--inline">Tell me about the project</a> and I'll tell you honestly which part I should take on.
+      {copy.aBitOfEverythingThatSNormal} <a href={route("/contact/", lang)} class="link link--inline">{copy.tellMeAboutTheProject}</a> {copy.andILlTellYouHonestlyWhich}
     </p>
   </section>
 
   <!-- ── 03 Standards ─────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[03] Included in every project</span>
-      <span class="note">What I check before handover</span>
+      <span class="note note--ink">{copy.n03IncludedInEveryProject}</span>
+      <span class="note">{copy.whatICheckBeforeHandover}</span>
     </header>
-    <h2 class="h2 std__claim" data-reveal="lines">The boring parts, done properly. Every time, without a line item.</h2>
+    <h2 class="h2 std__claim" data-reveal="lines">{copy.theBoringPartsDoneProperlyEveryTime}</h2>
     <dl class="std">
       {standards.map((s) => (
         <div class="std__row grid-12" data-reveal="up">
@@ -275,10 +280,10 @@ const schema = [
   <!-- ── 04 Engagement models ─────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[04] Ways to work together</span>
-      <a href="/agencies/" class="note link">Process, NDA, tools →</a>
+      <span class="note note--ink">{copy.n04WaysToWorkTogether}</span>
+      <a href={route("/services/web-development-for-agencies/", lang)} class="note link">{copy.processNDATools}</a>
     </header>
-    <h2 class="h2 models__claim" data-reveal="lines">No price list. A written quote and a schedule with no surprises.</h2>
+    <h2 class="h2 models__claim" data-reveal="lines">{copy.noPriceListAWrittenQuoteAnd}</h2>
     <ol class="models grid-12">
       {models.map((m) => (
         <li class="model" data-reveal="up">
@@ -293,8 +298,8 @@ const schema = [
   <!-- ── 05 FAQ ───────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[05] FAQ</span>
-      <span class="note">Updated · <time datetime={updated.toISOString().slice(0, 10)}>30 Sep 2026</time></span>
+      <span class="note note--ink">{copy.n05FAQ}</span>
+      <span class="note">{copy.updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n30Sep2026}</time></span>
     </header>
     <div class="faqs">
       {faqs.map((f) => (
@@ -309,12 +314,12 @@ const schema = [
   <!-- ── 06 CTA ───────────────────────────────────────────── -->
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[06] Next</span>
-      <span class="note">30 minutes</span>
+      <span class="note note--ink">{copy.n06Next}</span>
+      <span class="note">{copy.n30Minutes}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Show me the brief.</h2>
+    <h2 class="display cta__title" data-reveal="lines">{copy.showMeTheBrief}</h2>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
       <a href="mailto:me@piergorelli.com" class="btn btn--ghost">me@piergorelli.com</a>
     </div>
   </section>

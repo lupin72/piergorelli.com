@@ -1,50 +1,56 @@
 ---
+import { route, languageOf } from "../i18n/routes";
+import { messages } from "../i18n/messages";
 import Base from "../layouts/Base.astro";
 import WorkStage from "../components/rd/WorkStage.astro";
-import { work } from "../data/work";
+import { getWork } from "../data/work";
 import { CAL_URL } from "../data/site";
 
-const homeWork = ["coachmaitefinch", "retail-k", "seo-images", "piergorelli-com"].map((slug) => work.find((w) => w.slug === slug)!);
 import { getPosts, pillarOf, postUrl, formatDate } from "../lib/blog";
 
-const posts = (await getPosts()).slice(0, 3);
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+const work = getWork(lang);
+const homeWork = ["coachmaitefinch", "retail-k", "seo-images", "piergorelli-com"].map((slug) => work.find((w) => w.slug === slug)!);
+
+const posts = (await getPosts(lang)).slice(0, 3);
 
 const services = [
   {
     n: "01",
-    title: "Web development for agencies",
-    href: "/services/web-development-for-agencies/",
-    body: "Motion-heavy sites and CMS builds, built closely with your designers and delivered ready for your team to own.",
+    title: copy.webDevelopmentForAgencies,
+    href: route("/services/web-development-for-agencies/", lang),
+    body: copy.motionHeavySitesAndCMSBuildsBuilt,
     tags: ["Astro", "GSAP", "WordPress", "Drupal"],
   },
   {
     n: "02",
-    title: "AI for agencies",
-    href: "/services/ai-for-agencies/",
-    body: "Hands-on training on tools like Claude Code, followed by the custom skills and workflows your team is missing. Including an honest list of what not to automate.",
-    tags: ["Training", "Claude Code", "Custom workflows"],
+    title: copy.aiForAgencies,
+    href: route("/services/ai-for-agencies/", lang),
+    body: copy.handsOnTrainingOnToolsLikeClaude,
+    tags: [copy.training, copy.claudeCode, copy.customWorkflows],
   },
   {
     n: "03",
-    title: "AI in products",
-    href: "/services/ai-product-integration/",
-    body: "Chatbots and semantic search grounded in your clients' content, tested on the questions real users ask, answering with sources.",
-    tags: ["RAG", "Semantic search", "AI SDK"],
+    title: copy.aiInProducts,
+    href: route("/services/ai-product-integration/", lang),
+    body: copy.chatbotsAndSemanticSearchGroundedInYour,
+    tags: ["RAG", copy.semanticSearch, copy.aiSDK],
   },
   {
     n: "04",
-    title: "WordPress redesign",
-    href: "/services/wordpress-redesign/",
-    body: "I build two working home pages. You choose one, and I turn it into a custom WordPress theme with your existing content.",
-    tags: ["WordPress", "Sage", "Gutenberg", "WCAG 2.2 AA"],
+    title: copy.wordpressRedesign,
+    href: route("/services/wordpress-redesign/", lang),
+    body: copy.iBuildTwoWorkingHomePagesYou,
+    tags: ["WordPress", "Sage", "Gutenberg", copy.wcag22AA],
   },
 ];
 
 const steps = [
-  { n: "01", title: "Brief", body: "A call, your deck, the constraints. I reply with questions and a first idea of scope." },
-  { n: "02", title: "Prototype", body: "The difficult interaction runs in a browser before anyone falls in love with a mock-up." },
-  { n: "03", title: "Build", body: "Staging from day one and a written list of decisions. No big reveal at the end." },
-  { n: "04", title: "Handover", body: "Docs, CMS training and a clean repo." },
+  { n: "01", title: copy.brief, body: copy.aCallYourDeckTheConstraintsI },
+  { n: "02", title: copy.prototype, body: copy.theDifficultInteractionRunsInABrowser },
+  { n: "03", title: copy.build, body: copy.stagingFromDayOneAndAWritten },
+  { n: "04", title: copy.handover, body: copy.docsCMSTrainingAndACleanRepo },
 ];
 
 const schema = [
@@ -53,7 +59,7 @@ const schema = [
     "@type": "Person",
     "@id": "https://piergorelli.com/#person",
     name: "Pier Gorelli",
-    jobTitle: "Freelance web & AI developer",
+    jobTitle: copy.freelanceWebAIDeveloper,
     url: "https://piergorelli.com/",
     email: "mailto:me@piergorelli.com",
     address: { "@type": "PostalAddress", addressLocality: "Valencia", addressCountry: "ES" },
@@ -63,11 +69,11 @@ const schema = [
   {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    name: "Pier Gorelli | Web & AI development for creative agencies",
+    name: copy.pierGorelliWebAIDevelopmentForCreative,
     url: "https://piergorelli.com/",
     founder: { "@id": "https://piergorelli.com/#person" },
     areaServed: ["ES", "IT", "EU"],
-    serviceType: ["Web development", "AI training", "LLM integration", "WordPress redesign"],
+    serviceType: [copy.webDevelopment, copy.aiTraining, copy.llmIntegration, copy.wordpressRedesign],
   },
   {
     "@context": "https://schema.org",
@@ -79,8 +85,8 @@ const schema = [
 ---
 
 <Base
-  title="Freelance Web & AI Developer for Creative Agencies | Pier Gorelli"
-  description="Pier Gorelli builds animated websites, CMS platforms and AI features for creative agencies. Plus hands-on AI training for agency teams. Based in Valencia."
+  title={copy.freelanceWebAIDeveloperForCreativeAgencies}
+  description={copy.pierGorelliBuildsAnimatedWebsitesCMSPlatforms}
   motion="showcase"
   preloader
   schema={schema}
@@ -88,31 +94,31 @@ const schema = [
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
     <div class="hero__top note">
-      <span>Pier Gorelli · freelance web &amp; AI developer</span>
-      <span class="hide-sm">Base camp · 39.47° N, 0.38° W · Valencia</span>
-      <span>Taking on new climbs</span>
+      <span>{copy.pierGorelliFreelanceWebAIDeveloper}</span>
+      <span class="hide-sm">{copy.baseCamp3947N038}</span>
+      <span>{copy.takingOnNewClimbs}</span>
     </div>
 
     <h1 class="hero__title">
-      <span class="hero__human display" data-hero-human data-bp="h1.human">I do dev.</span>
-      <span class="hero__machine h2" data-hero-generate data-bp="h1.machine">Web &amp; AI development for creative agencies, when the idea is hard to build.</span>
+      <span class="hero__human display" data-hero-human data-bp="h1.human">{copy.iDoDev}</span>
+      <span class="hero__machine h2" data-hero-generate data-bp="h1.machine">{copy.webAIDevelopmentForCreativeAgenciesWhen}</span>
     </h1>
 
     <div class="hero__notes">
-      <p class="note" data-hero-fade><span class="note--accent">●</span> human · written by hand</p>
+      <p class="note" data-hero-fade><span class="note--accent">●</span> {copy.humanWrittenByHand}</p>
       <p class="note" data-hero-fade>
-        <span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>17</span> tokens · <span data-gen-ms>1840</span> ms
+        <span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>17</span> {copy.tokens} <span data-gen-ms>1840</span> ms
       </p>
-      <p class="note hero__terrain" aria-hidden="true"><span class="note--accent">▲</span> terrain · point anywhere to raise the hard part</p>
+      <p class="note hero__terrain" aria-hidden="true"><span class="note--accent">▲</span> {copy.terrainPointAnywhereToRaiseTheHard}</p>
     </div>
 
     <div class="hero__foot">
       <p class="hero__intro lead" data-hero-fade data-bp="p.lead">
-        Mapping the hard terrain of the web since 1999. Now the map includes AI.
+        {copy.mappingTheHardTerrainOfTheWeb}
       </p>
       <div class="hero__ctas" data-hero-fade data-bp="nav.cta">
-        <a href="/contact/" class="btn">Send me the hard part <span class="arrow">→</span></a>
-        <a href="#work" class="btn btn--ghost">See the work</a>
+        <a href={route("/contact/", lang)} class="btn">{copy.sendMeTheHardPart} <span class="arrow">→</span></a>
+        <a href="#work" class="btn btn--ghost">{copy.seeTheWork}</a>
       </div>
     </div>
   </section>
@@ -120,21 +126,21 @@ const schema = [
   <!-- ── 01 Manifesto: wireframe → production ─────────────── -->
   <section class="section wrap manifesto" data-wireframe>
     <header class="section-head">
-      <span class="note note--ink">[01] Manifesto</span>
-      <span class="note" data-wf-note>fig. 01 · wireframe → production</span>
+      <span class="note note--ink">{copy.n01Manifesto}</span>
+      <span class="note" data-wf-note>{copy.fig01WireframeProduction}</span>
     </header>
-    {["Keep the idea.", "Change what gets", "in its way."].map((line, i) => (
+    {[copy.keepTheIdea, copy.changeWhatGets, copy.inItsWay].map((line, i) => (
       <div class="wf-row">
         <p class="wf-line h1">
           <span class="outline-text" aria-hidden="true">{line}</span>
           <span class="wf-solid" data-wf-solid><span class="wf-solid__inner">{line}</span></span>
         </p>
-        <span class="wf-dim note" data-wf-note aria-hidden="true">{["↤ 12 col ↦", "font-size: var(--step-4)", "ls −0.05em"][i]}</span>
+        <span class="wf-dim note" data-wf-note aria-hidden="true">{[copy.n12Col, copy.fontSizeVarStep4, copy.ls005em][i]}</span>
       </div>
     ))}
     <div class="manifesto__body grid-12">
       <p class="lead" data-reveal="up">
-        Agencies bring the ideas. I get them through production intact. If uneven slides are what make a slider feel alive, I rewrite the maths, not the slides.
+        {copy.agenciesBringTheIdeasIGetThem}
       </p>
     </div>
   </section>
@@ -142,18 +148,18 @@ const schema = [
   <!-- ── 02 Work ──────────────────────────────────────────── -->
   <section class="section wrap" id="work">
     <header class="section-head">
-      <span class="note note--ink">[02] Selected work</span>
-      <span class="note">Case studies and field reports</span>
+      <span class="note note--ink">{copy.n02SelectedWork}</span>
+      <span class="note">{copy.caseStudiesAndFieldReports}</span>
     </header>
-    <p class="work__intro lead" data-reveal="up">Some clients I can name. The others stay confidential, so there you'll see how the project was built, not whose it is.</p>
+    <p class="work__intro lead" data-reveal="up">{copy.someClientsICanNameTheOthers}</p>
     <WorkStage items={homeWork} />
   </section>
 
   <!-- ── 03 Services ──────────────────────────────────────── -->
   <section class="section wrap" id="services">
     <header class="section-head">
-      <span class="note note--ink">[03] Services</span>
-      <a href="/services/" class="note link">All services →</a>
+      <span class="note note--ink">{copy.n03Services}</span>
+      <a href={route("/services/", lang)} class="note link">{copy.allServices}</a>
     </header>
     <ol class="services">
       {services.map((s) => (
@@ -175,10 +181,10 @@ const schema = [
   <!-- ── 04 Process ───────────────────────────────────────── -->
   <section class="section wrap" id="process">
     <header class="section-head">
-      <span class="note note--ink">[04] How I work with agencies</span>
-      <span class="note">Under NDA · anonymised</span>
+      <span class="note note--ink">{copy.n04HowIWorkWithAgencies}</span>
+      <span class="note">{copy.underNDAAnonymised}</span>
     </header>
-    <h2 class="h2 process__claim" data-reveal="lines">Your design on top. My code underneath.</h2>
+    <h2 class="h2 process__claim" data-reveal="lines">{copy.yourDesignOnTopMyCodeUnderneath}</h2>
     <div class="process__line" data-draw></div>
     <ol class="process grid-12">
       {steps.map((s) => (
@@ -195,14 +201,14 @@ const schema = [
   <!-- ── 05 Blog ──────────────────────────────────────────── -->
   <section class="section wrap" id="blog">
     <header class="section-head">
-      <span class="note note--ink">[05] From the blog</span>
-      <a href="/blog/" class="note link">All posts →</a>
+      <span class="note note--ink">{copy.n05FromTheBlog}</span>
+      <a href={route("/blog/", lang)} class="note link">{copy.allPosts}</a>
     </header>
     <ul class="posts">
       {posts.map((p) => (
         <li data-reveal="up">
           <a href={postUrl(p)} class="post grid-12">
-            <span class="post__date note">{formatDate(p.data.pubDate)}</span>
+            <span class="post__date note">{formatDate(p.data.pubDate, lang)}</span>
             <span class="post__title h3">{p.data.title}</span>
             <span class="post__pillar note">{pillarOf(p)}</span>
           </a>
@@ -214,13 +220,13 @@ const schema = [
   <!-- ── 06 CTA ───────────────────────────────────────────── -->
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[06] Next</span>
-      <span class="note">30 minutes</span>
+      <span class="note note--ink">{copy.n06Next}</span>
+      <span class="note">{copy.n30Minutes}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Tell me what you're building.</h2>
+    <h2 class="display cta__title" data-reveal="lines">{copy.tellMeWhatYouReBuilding}</h2>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
-      <a href="/contact/" class="btn btn--ghost">Or send a brief</a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
+      <a href={route("/contact/", lang)} class="btn btn--ghost">{copy.orSendABrief}</a>
     </div>
   </section>
 </Base>

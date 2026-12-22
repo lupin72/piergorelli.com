@@ -1,89 +1,94 @@
 ---
+import { route, languageOf } from "../i18n/routes";
+import { messages } from "../i18n/messages";
 import { CAL_URL } from "../data/site";
 import Base from "../layouts/Base.astro";
-import { getCollection } from "astro:content";
-import { postUrl } from "../lib/blog";
+
+import { postKey, getPosts, postUrl } from "../lib/blog";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 // Link to posts by id so the URLs follow the slug migration (redesign-plan §3.5).
-const posts = Object.fromEntries((await getCollection("blog")).map((p) => [p.id, postUrl(p)]));
-const post = (id: string) => posts[id] ?? "/blog/";
+const posts = Object.fromEntries((await getPosts(lang)).map((p) => [postKey(p), postUrl(p)]));
+const post = (id: string) => posts[id] ?? route("/blog/", lang);
 
 const updated = new Date("2026-09-30");
 
 const spec = [
-  { k: "Based", v: "Valencia, Spain" },
-  { k: "From", v: "Milan, Italy" },
-  { k: "Mode", v: "Remote · by project" },
-  { k: "Status", v: "Taking on new projects", live: true },
+  { k: copy.based, v: copy.valenciaSpain },
+  { k: copy.from, v: copy.milanItaly },
+  { k: copy.mode, v: copy.remoteByProject },
+  { k: copy.status, v: copy.takingOnNewProjects, live: true },
 ];
 
 // Years confirmed by Pier on 30/09/2026 (docs/content-facts.md).
 const log = [
   {
-    v: "v0.1", year: "1999", title: "Hello, World",
-    body: "My first personal site, hosted on Jumpy thanks to a CD-ROM from an issue of “Io Programmo”. Tiled background, lightsaber dividers, table layouts. I was hooked.",
-    tags: ["HTML", "Tables", "DHTML"],
+    v: "v0.1", year: "1999", title: copy.helloWorld,
+    body: copy.myFirstPersonalSiteHostedOnJumpy,
+    tags: ["HTML", copy.tables, "DHTML"],
   },
   {
-    v: "v1.0", year: "2004", title: "Technical director at Siris, Milan",
-    body: "Enterprise sites and forums in Java, Spring and Oracle on the TeamSite platform. Where I learned that big projects live or die on process.",
+    v: "v1.0", year: "2004", title: copy.technicalDirectorAtSirisMilan,
+    body: copy.enterpriseSitesAndForumsInJavaSpring,
     tags: ["Java", "Spring", "Oracle"],
   },
   {
-    v: "v2.0", year: "2010", title: "Technical director at Insana, Milan",
-    body: "Healthcare and pharma: medical information portals, an AngularJS search engine for rare-disease treatment centres, WooCommerce stores, built with creatives and strategists, not after them.",
+    v: "v2.0", year: "2010", title: copy.technicalDirectorAtInsanaMilan,
+    body: copy.healthcareAndPharmaMedicalInformationPortalsAn,
     tags: ["WordPress", "Drupal", "AngularJS", "Liferay"],
   },
   {
-    v: "v3.0", year: "2012", title: "Valencia, then freelance",
-    body: "Platforms and apps end to end: a patient support program for healthcare professionals, hybrid apps for osteopaths, a video platform on AWS, an ERP sync for 20,000+ WooCommerce products.",
+    v: "v3.0", year: "2012", title: copy.valenciaThenFreelance,
+    body: copy.platformsAndAppsEndToEndA,
     tags: ["Angular", "Laravel", "Ionic", "AWS"],
   },
   {
-    v: "v4.0", year: "2024", title: "Site 2.0 and a blog",
-    body: "A quarter of a century after the first one, a site that finally looks like what I had in mind, and a blog where I write down what holds up on real projects.",
-    tags: ["Astro", "Writing"],
+    v: "v4.0", year: "2024", title: copy.site20AndABlog,
+    body: copy.aQuarterOfACenturyAfterThe,
+    tags: ["Astro", copy.writing],
   },
   {
-    v: "v5.0", year: "2025", title: "AI in practice",
-    body: "Custom n8n nodes, LLM workflows and a Kubernetes cluster on my desk: testing AI on real work before recommending it to anyone.",
+    v: "v5.0", year: "2025", title: copy.aiInPractice,
+    body: copy.customN8nNodesLLMWorkflowsAndA,
     tags: ["n8n", "LLMs", "Kubernetes"],
-    link: { href: post("creating-a-custom-n8n-node-for-wordpress-managing-custom-post-types"), label: "Read: a custom n8n node for WordPress" },
+    link: { href: post("creating-a-custom-n8n-node-for-wordpress-managing-custom-post-types"), label: copy.readACustomN8nNodeForWordPress },
   },
   {
-    v: "v6.0", year: "2026", title: "Tech & AI partner for creative agencies",
-    body: "Everything above, pointed at one job: development and AI for agencies and their clients. Claude Code training, custom skills, an image SEO framework that runs every day. For agencies and their clients, with white-label delivery when the project calls for it.",
-    tags: ["Web", "AI", "Claude Code"],
+    v: "v6.0", year: "2026", title: copy.techAIPartnerForCreativeAgencies,
+    body: copy.everythingAbovePointedAtOneJobDevelopment,
+    tags: ["Web", copy.ai, copy.claudeCode],
     head: true,
   },
 ];
 
 const principles = [
-  { line: "Accessible.", dim: "WCAG 2.1 AA" },
-  { line: "Superfast.", dim: "LCP < 2 s target · motion profiled" },
-  { line: "Just cool.", dim: "…when it serves the idea" },
+  { line: copy.accessible, dim: copy.wcag21AA },
+  { line: copy.superfast, dim: copy.lcp2STargetMotionProfiled },
+  { line: copy.justCool, dim: copy.whenItServesTheIdea },
 ];
 
 const toolbox = [
-  { k: "Front-end & motion", v: ["Astro", "TypeScript", "GSAP", "Lenis", "Swiper", "WebGL", "Angular", "React", "Tailwind"] },
-  { k: "CMS", v: ["WordPress", "Sage", "Headless WordPress", "Drupal", "WooCommerce"] },
-  { k: "Back-end", v: ["PHP", "Laravel", "Filament", "Node.js", "REST APIs"] },
-  { k: "Apps", v: ["Ionic", "Angular", "PWA"] },
-  { k: "AI", v: ["Claude Code", "Codex", "Vercel AI SDK", "MCP", "RAG"] },
-  { k: "Infra & testing", v: ["Netlify", "AWS", "Docker", "Kubernetes", "k6"] },
+  { k: copy.frontEndMotion, v: ["Astro", "TypeScript", "GSAP", "Lenis", "Swiper", "WebGL", "Angular", "React", "Tailwind"] },
+  { k: "CMS", v: ["WordPress", "Sage", copy.headlessWordPress, "Drupal", "WooCommerce"] },
+  { k: "Back-end", v: ["PHP", "Laravel", "Filament", "Node.js", copy.restAPIs] },
+  { k: copy.apps, v: ["Ionic", "Angular", "PWA"] },
+  { k: copy.ai, v: [copy.claudeCode, "Codex", copy.vercelAISDK, "MCP", "RAG"] },
+  { k: copy.infraTesting, v: ["Netlify", "AWS", "Docker", "Kubernetes", "k6"] },
 ];
 
 const offClock = [
-  { n: "01", title: "I run a Kubernetes cluster on my desk", body: "A Turing Pi 2 homelab where new tools get broken before they reach a client.", href: post("how-to-buld-a-desktop-kubernetescluster-with-turing-pi2-part-1") },
-  { n: "02", title: "I write about working remotely", body: "What years of freelancing from Italy and Spain taught me about focus, clients and boundaries.", href: post("freelance-and-full-remote-a-guide-to-surviving-part-1") },
-  { n: "03", title: "I read, then review", body: "Books on learning and growth, starting with Adam Grant's Hidden Potential.", href: post("hidden-potential-by-adam-grant-review") },
+  { n: "01", title: copy.iRunAKubernetesClusterOnMy, body: copy.aTuringPi2HomelabWhereNew, href: post("how-to-buld-a-desktop-kubernetescluster-with-turing-pi2-part-1") },
+  { n: "02", title: copy.iWriteAboutWorkingRemotely, body: copy.whatYearsOfFreelancingFromItalyAnd, href: post("freelance-and-full-remote-a-guide-to-surviving-part-1") },
+  { n: "03", title: copy.iReadThenReview, body: copy.booksOnLearningAndGrowthStartingWith, href: post("hidden-potential-by-adam-grant-review") },
 ];
 
 const faqs = [
-  { q: "Where are you based? Do you work remotely?", a: "I live and work in Valencia, Spain. Most projects run remotely with agencies in Spain, Italy and the rest of Europe; I travel for kick-offs or workshops when a project needs it." },
-  { q: "Do you work white-label for agencies?", a: "When the project needs it, yes. I work under NDA, inside your tools and processes, and your client can deal only with your agency." },
-  { q: "What kind of projects do you take on?", a: "Animated marketing and campaign sites, headless and classic CMS builds, web apps and platforms, AI training and custom workflows for agency teams, and chatbots and semantic search inside your clients' products." },
-  { q: "Are you available for new projects?", a: "Yes, I'm taking on new projects. A 30-minute call is enough to tell you whether I'm the right fit and when I could start." },
+  { q: copy.whereAreYouBasedDoYouWork, a: copy.iLiveAndWorkInValenciaSpain },
+  { q: copy.doYouWorkWhiteLabelForAgencies, a: copy.whenTheProjectNeedsItYesI },
+  { q: copy.whatKindOfProjectsDoYouTake, a: copy.animatedMarketingAndCampaignSitesHeadlessAnd },
+  { q: copy.areYouAvailableForNewProjects, a: copy.yesIMTakingOnNewProjects },
 ];
 
 const schema = [
@@ -96,15 +101,15 @@ const schema = [
       "@type": "Person",
       "@id": "https://piergorelli.com/#person",
       name: "Pier Gorelli",
-      alternateName: "Pierpaolo Gorelli",
-      jobTitle: "Freelance web & AI developer",
-      description: "Italian freelance web and AI developer based in Valencia, Spain, working with creative agencies since 2004.",
+      alternateName: copy.pierpaoloGorelli,
+      jobTitle: copy.freelanceWebAIDeveloper,
+      description: copy.italianFreelanceWebAndAIDeveloperBased,
       url: "https://piergorelli.com/",
       email: "mailto:me@piergorelli.com",
-      nationality: { "@type": "Country", name: "Italy" },
+      nationality: { "@type": "Country", name: copy.italy },
       address: { "@type": "PostalAddress", addressLocality: "Valencia", addressCountry: "ES" },
       knowsLanguage: ["it", "es", "en"],
-      knowsAbout: ["Web development", "Front-end animation", "GSAP", "Astro", "WordPress", "Drupal", "Laravel", "Angular", "Claude Code", "AI training", "LLM integration", "Retrieval-augmented generation"],
+      knowsAbout: [copy.webDevelopment, copy.frontEndAnimation, "GSAP", "Astro", "WordPress", "Drupal", "Laravel", "Angular", copy.claudeCode, copy.aiTraining, copy.llmIntegration, copy.retrievalAugmentedGeneration],
       sameAs: ["https://www.linkedin.com/in/piergorelli/", "https://github.com/lupin72"],
     },
   },
@@ -117,31 +122,31 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://piergorelli.com/" },
-      { "@type": "ListItem", position: 2, name: "About", item: "https://piergorelli.com/about/" },
+      { "@type": "ListItem", position: 1, name: copy.home, item: "https://piergorelli.com/" },
+      { "@type": "ListItem", position: 2, name: copy.about, item: "https://piergorelli.com/about/" },
     ],
   },
 ];
 ---
 
 <Base
-  title="Pier Gorelli | Freelance Web & AI Developer in Valencia"
-  description="Italian freelance web & AI developer based in Valencia, Spain. Building for the web since 1999, for creative agencies since 2004: sites, apps and AI."
+  title={copy.pierGorelliFreelanceWebAIDeveloperIn}
+  description={copy.italianFreelanceWebAIDeveloperBasedIn}
   motion="showcase"
   type="profile"
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <span class="note--ink">About</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <span class="note--ink">{copy.about}</span>
     </nav>
-    <p class="note">[About / 03]</p>
+    <p class="note">{copy.about03}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">Hi, I'm Pier.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">Freelance web &amp; AI developer in Valencia, building for creative agencies since 2004.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.hiIMPier}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.freelanceWebAIDeveloperInValenciaBuilding}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>18</span> tokens · <span data-gen-ms>1520</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>18</span> {copy.tokens} <span data-gen-ms>1520</span> ms</p>
 
     <dl class="spec" data-hero-fade data-bp="dl.spec">
       {spec.map((s) => (
@@ -156,8 +161,8 @@ const schema = [
   <!-- ── 01 Story ─────────────────────────────────────────── -->
   <section class="section wrap" id="story">
     <header class="section-head">
-      <span class="note note--ink">[01] Long story short</span>
-      <span class="note">Valencia, ES</span>
+      <span class="note note--ink">{copy.n01LongStoryShort}</span>
+      <span class="note">{copy.valenciaES}</span>
     </header>
     <div class="story grid-12">
       <figure class="portrait" data-reveal="up">
@@ -165,32 +170,32 @@ const schema = [
           <span class="portrait__mono">PG</span>
           <span class="portrait__dim note">↤ 4 : 5 ↦</span>
         </div>
-        <figcaption class="note">fig. 01 · portrait · placeholder</figcaption>
+        <figcaption class="note">{copy.fig01PortraitPlaceholder}</figcaption>
       </figure>
 
       <div class="story__text">
         <p class="h3 story__lead" data-reveal="lines">
-          I built my first website with tables. Twenty-seven years later, I still care where every cell ends up.
+          {copy.iBuiltMyFirstWebsiteWithTables}
         </p>
         <div class="story__body">
           <p data-reveal="up">
-            <span class="note story__note">1999 · &lt;table&gt;</span>
-            I'm Pier(paolo) Gorelli, an Italian developer living in Valencia. I found my first hosting on a CD-ROM inside <em>Io Programmo</em>, back when HTML tables were the only way to build a layout and Flash was the future. Later came the nights making our first CMS and FCKeditor behave on both Netscape and Internet Explorer: two dialects of JavaScript, no mercy. I saw floats free us from tables, built corporate sites in ASP on MS Access and raised a glass at Flash's funeral.
+            <span class="note story__note">{copy.n1999Table}</span>
+            {copy.iMPierPaoloGorelliAnItalian} <em>{copy.ioProgrammo}</em>{copy.backWhenHTMLTablesWereTheOnly}
           </p>
           <p data-reveal="up">
-            <span class="note story__note">2004 → Milan</span>
-            For more than a decade I led development in Milan, as technical director first at Siris and then at Insana: enterprise sites in Java and Oracle, medical information portals for healthcare and pharma brands, e-commerce, search engines. Always next to creatives, strategists and account managers, which is where I learned to speak agency. Patient projects also taught me to anonymise data by default. I still do, on every project, because it protects people.
+            <span class="note story__note">{copy.n2004Milan}</span>
+            {copy.forMoreThanADecadeILed}
           </p>
           <p data-reveal="up">
-            <span class="note story__note">2012 → freelance</span>
-            At the end of 2011 I moved to Valencia, and in 2012 I went freelance from here: websites with demanding motion, headless and classic CMS builds, web apps and hybrid mobile apps, working with agencies in Italy and Spain.
+            <span class="note story__note">{copy.n2012Freelance}</span>
+            {copy.atTheEndOf2011IMoved}
           </p>
           <p data-reveal="up">
-            <span class="note story__note">2025 → AI</span>
-            Today AI is part of the job. I train agency teams on tools like Claude Code, build the custom skills they're missing, and put chatbots and semantic search into their clients' products. I also say no a lot, especially when the hype is high. If a tool hasn't proved its value on real work, I don't adopt it, and I don't recommend it. What holds up ends up on the <a href="/blog/" class="link link--inline">blog</a>.
+            <span class="note story__note">{copy.n2025AI}</span>
+            {copy.todayAIIsPartOfTheJob} <a href={route("/blog/", lang)} class="link link--inline">{copy.blog}</a>.
           </p>
-          <p data-reveal="up">One rule above everything: I tell clients the truth, including when it's inconvenient. Trust lasts longer than any excuse.</p>
-          <p class="story__quote" data-reveal="up"><em>I like it best when geometry turns into art. Once, a whole site grew out of the diagonals of a single letter.</em></p>
+          <p data-reveal="up">{copy.oneRuleAboveEverythingITellClients}</p>
+          <p class="story__quote" data-reveal="up"><em>{copy.iLikeItBestWhenGeometryTurns}</em></p>
         </div>
       </div>
     </div>
@@ -199,8 +204,8 @@ const schema = [
   <!-- ── 02 Changelog ─────────────────────────────────────── -->
   <section class="section wrap" id="changelog">
     <header class="section-head">
-      <span class="note note--ink">[02] Changelog</span>
-      <span class="note">git log --reverse --oneline</span>
+      <span class="note note--ink">{copy.n02Changelog}</span>
+      <span class="note">{copy.gitLogReverseOneline}</span>
     </header>
     <div class="log__line" data-draw></div>
     <ol class="log">
@@ -222,8 +227,8 @@ const schema = [
   <!-- ── 03 Principles: wireframe → production ────────────── -->
   <section class="section wrap principles" data-wireframe>
     <header class="section-head">
-      <span class="note note--ink">[03] Principles</span>
-      <span class="note" data-wf-note>fig. 02 · spec → build</span>
+      <span class="note note--ink">{copy.n03Principles}</span>
+      <span class="note" data-wf-note>{copy.fig02SpecBuild}</span>
     </header>
     {principles.map((p) => (
       <div class="wf-row">
@@ -236,7 +241,7 @@ const schema = [
     ))}
     <div class="principles__body grid-12">
       <p class="lead" data-reveal="up">
-        When a design file opens, the first thing I notice is how it makes me feel. The second is the modules I can already see in it. The rest of the job is keeping both alive in a browser: on a phone, with a keyboard, with motion turned off.
+        {copy.whenADesignFileOpensTheFirst}
       </p>
     </div>
   </section>
@@ -244,8 +249,8 @@ const schema = [
   <!-- ── 04 Toolbox ───────────────────────────────────────── -->
   <section class="section wrap" id="toolbox">
     <header class="section-head">
-      <span class="note note--ink">[04] Toolbox</span>
-      <span class="note">Every tool here earned its place on a real project</span>
+      <span class="note note--ink">{copy.n04Toolbox}</span>
+      <span class="note">{copy.everyToolHereEarnedItsPlaceOn}</span>
     </header>
     <dl class="tools">
       {toolbox.map((g) => (
@@ -255,14 +260,14 @@ const schema = [
         </div>
       ))}
     </dl>
-    <p class="note tools__foot" data-reveal="up">Industries so far: healthcare &amp; pharma · retail · manufacturing · e-commerce · e-learning · sport media · corporate</p>
+    <p class="note tools__foot" data-reveal="up">{copy.industriesSoFarHealthcarePharmaRetailManufacturing}</p>
   </section>
 
   <!-- ── 05 Off the clock ─────────────────────────────────── -->
   <section class="section wrap" id="off-the-clock">
     <header class="section-head">
-      <span class="note note--ink">[05] Off the clock</span>
-      <a href="/blog/" class="note link">All posts →</a>
+      <span class="note note--ink">{copy.n05OffTheClock}</span>
+      <a href={route("/blog/", lang)} class="note link">{copy.allPosts}</a>
     </header>
     <ul class="off grid-12">
       {offClock.map((o) => (
@@ -271,7 +276,7 @@ const schema = [
             <span class="note note--accent">{o.n}</span>
             <h2 class="off__title">{o.title}</h2>
             <p class="off__body">{o.body}</p>
-            <span class="note off__more">Read on the blog →</span>
+            <span class="note off__more">{copy.readOnTheBlog}</span>
           </a>
         </li>
       ))}
@@ -281,8 +286,8 @@ const schema = [
   <!-- ── 06 FAQ ───────────────────────────────────────────── -->
   <section class="section wrap" id="faq">
     <header class="section-head">
-      <span class="note note--ink">[06] FAQ</span>
-      <span class="note">Updated · <time datetime={updated.toISOString().slice(0, 10)}>30 Sep 2026</time></span>
+      <span class="note note--ink">{copy.n06FAQ}</span>
+      <span class="note">{copy.updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n30Sep2026}</time></span>
     </header>
     <div class="faqs">
       {faqs.map((f) => (
@@ -297,13 +302,13 @@ const schema = [
   <!-- ── 07 CTA ───────────────────────────────────────────── -->
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[07] Next</span>
-      <span class="note">30 minutes</span>
+      <span class="note note--ink">{copy.n07Next}</span>
+      <span class="note">{copy.n30Minutes}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Now you know me. Your turn.</h2>
+    <h2 class="display cta__title" data-reveal="lines">{copy.nowYouKnowMeYourTurn}</h2>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
-      <a href="/cv.pdf" class="btn btn--ghost" download>Download CV (PDF)</a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
+      <a href="/cv.pdf" class="btn btn--ghost" download>{copy.downloadCVPDF}</a>
     </div>
   </section>
 </Base>

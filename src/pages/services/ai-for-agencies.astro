@@ -1,46 +1,51 @@
 ---
+import { route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import { CAL_URL } from "../../data/site";
 import Base from "../../layouts/Base.astro";
 import ServiceFigure from "../../components/rd/ServiceFigure.astro";
 import WorkVisual from "../../components/rd/WorkVisual.astro";
 
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
 const updated = new Date("2026-09-30");
 
 const services = [
-  { n: "01", title: "Training", body: "Hands-on sessions on the tools your team already has, starting with Claude Code. Your projects, your files, not a slide deck about the future." },
-  { n: "02", title: "Custom workflows", body: "Skills, agents and MCP connections built around how your team works: your templates, your tone, your data." },
-  { n: "03", title: "Consulting", body: "Where AI is worth it in your agency, where it isn't, and which tools to trust with client work." },
+  { n: "01", title: copy.training, body: copy.handsOnSessionsOnTheToolsYour },
+  { n: "02", title: copy.customWorkflows, body: copy.skillsAgentsAndMCPConnectionsBuiltAround },
+  { n: "03", title: copy.consulting, body: copy.whereAIIsWorthItInYour },
 ];
 
 // Real, anonymous field report (docs/content-facts.md): no client name, no numbers beyond what Pier confirmed.
 const report = [
-  { k: "Before", v: "Every image on a manufacturer's WordPress site needed research, a new file name, alt text and a caption. By hand, one at a time." },
-  { k: "Workflow", v: "A framework I built on Claude Code, with skills, agents and subagents. It reads Search Console through MCP, checks the keyword niche, looks at the image and at the page it sits on, then writes the name, the alt text and the caption. A person reviews and confirms before anything goes live." },
-  { k: "After", v: "Hundreds of images a day. Nobody renames them by hand any more." },
+  { k: copy.before, v: copy.everyImageOnAManufacturerSWordPress },
+  { k: copy.workflow, v: copy.aFrameworkIBuiltOnClaudeCode },
+  { k: copy.after, v: copy.hundredsOfImagesADayNobodyRenames },
 ];
 
 const offer = [
-  { n: "A", title: "Start with a session", body: "A hands-on workshop on your team's own projects. We find the jobs worth handing to AI, and the ones that aren't." },
-  { n: "B", title: "Build what's missing", body: "Skills, prompts and tool connections for the jobs that came up in the session." },
-  { n: "C", title: "Leave it owned", body: "Written guides and a named person inside the agency who looks after it." },
+  { n: "A", title: copy.startWithASession, body: copy.aHandsOnWorkshopOnYourTeam },
+  { n: "B", title: copy.buildWhatSMissing, body: copy.skillsPromptsAndToolConnectionsForThe },
+  { n: "C", title: copy.leaveItOwned, body: copy.writtenGuidesAndANamedPersonInside },
 ];
 
-const stack = ["Claude Code", "Codex", "Skills & subagents", "MCP", "Search Console", "WordPress"];
+const stack = [copy.claudeCode, "Codex", copy.skillsSubagents, "MCP", copy.searchConsole, "WordPress"];
 
 const faqs = [
-  { q: "Do we need a technical team?", a: "No. One curious person is enough to start, and training begins with the tools you already pay for." },
-  { q: "What happens in the first week?", a: "Once people see how the harness, skills and MCP fit together, they want to do everything with AI, and forget permissions, tokens and where the model stops being smart. A good part of the first week is learning where to stop." },
-  { q: "Do you still build n8n automations?", a: "When monitoring matters, yes: n8n still gives you a place to watch every run, which a CLI agent doesn't. Most agency teams are better served by skills inside the tools they already use." },
-  { q: "What about client data?", a: "Where the models run is decided with you, based on the data involved. Every workflow keeps a person in the loop for reviews and confirmations." },
-  { q: "Can you work white-label for our clients?", a: "When the project needs it, yes. I also build AI features that agencies offer their own clients: chatbots and semantic search grounded in the client's content." },
+  { q: copy.doWeNeedATechnicalTeam, a: copy.noOneCuriousPersonIsEnoughTo },
+  { q: copy.whatHappensInTheFirstWeek, a: copy.oncePeopleSeeHowTheHarnessSkills },
+  { q: copy.doYouStillBuildN8nAutomations, a: copy.whenMonitoringMattersYesN8nStillGives },
+  { q: copy.whatAboutClientData, a: copy.whereTheModelsRunIsDecidedWith },
+  { q: copy.canYouWorkWhiteLabelForOur, a: copy.whenTheProjectNeedsItYesI5 },
 ];
 
 const schema = [
   {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "AI for creative agencies",
-    serviceType: "AI training and consulting",
+    name: copy.aiForCreativeAgencies,
+    serviceType: copy.aiTrainingAndConsulting,
     provider: { "@type": "Person", "@id": "https://piergorelli.com/#person", name: "Pier Gorelli" },
     areaServed: ["ES", "IT", "EU"],
     url: "https://piergorelli.com/services/ai-for-agencies/",
@@ -55,52 +60,52 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://piergorelli.com/" },
-      { "@type": "ListItem", position: 2, name: "Services", item: "https://piergorelli.com/services/" },
-      { "@type": "ListItem", position: 3, name: "AI for agencies", item: "https://piergorelli.com/services/ai-for-agencies/" },
+      { "@type": "ListItem", position: 1, name: copy.home, item: "https://piergorelli.com/" },
+      { "@type": "ListItem", position: 2, name: copy.services, item: "https://piergorelli.com/services/" },
+      { "@type": "ListItem", position: 3, name: copy.aiForAgencies, item: "https://piergorelli.com/services/ai-for-agencies/" },
     ],
   },
 ];
 ---
 
 <Base
-  title="AI Training & Consulting for Creative Agencies | Pier Gorelli"
-  description="Hands-on AI training for creative agencies: Claude Code, custom skills and MCP workflows built on your own projects, plus honest advice on what not to automate."
+  title={copy.aiTrainingConsultingForCreativeAgenciesPier}
+  description={copy.handsOnAITrainingForCreativeAgencies}
   motion="showcase"
   schema={schema}
 >
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <a href="/services/" class="link">Services</a> / <span class="note--ink">AI for agencies</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <a href={route("/services/", lang)} class="link">{copy.services}</a> / <span class="note--ink">{copy.aiForAgencies}</span>
     </nav>
-    <p class="note">[Services / 02.2]</p>
+    <p class="note">{copy.services022}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">Put it to work.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">AI training and custom workflows for creative agencies, on the tools your team already pays for.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.putItToWork}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.aiTrainingAndCustomWorkflowsForCreative}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>17</span> tokens · <span data-gen-ms>1380</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>17</span> {copy.tokens} <span data-gen-ms>1380</span> ms</p>
 
     <div class="hero__foot" data-hero-fade>
       <p class="lead">
-        I train agency teams on tools like Claude Code, then build the custom skills and workflows that make those tools fit how the agency actually works. The first example is always your own material.
+        {copy.iTrainAgencyTeamsOnToolsLike}
       </p>
-      <dl class="spec" data-bp="dl.tolerances">
-        <div><dt class="note">Sessions</dt><dd>Hands-on</dd></div>
-        <div><dt class="note">Material</dt><dd>Your own</dd></div>
-        <div><dt class="note">Review</dt><dd>Human in the loop</dd></div>
-        <div><dt class="note">Handover</dt><dd>Guides + owner</dd></div>
+      <dl class="spec service-spec" data-bp="dl.tolerances">
+        <div><dt class="note">{copy.sessions}</dt><dd>{copy.handsOn}</dd></div>
+        <div><dt class="note">{copy.material}</dt><dd>{copy.yourOwn}</dd></div>
+        <div><dt class="note">{copy.review}</dt><dd>{copy.humanInTheLoop}</dd></div>
+        <div><dt class="note">{copy.handover}</dt><dd>{copy.guidesOwner}</dd></div>
       </dl>
     </div>
   </section>
 
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[01] What I do</span>
-      <span class="note">Training · workflows · consulting</span>
+      <span class="note note--ink">{copy.n01WhatIDo}</span>
+      <span class="note">{copy.trainingWorkflowsConsulting}</span>
     </header>
     <div class="cases grid-12">
       <div class="cases__figure">
-        <ServiceFigure kind="automation" caption="fig. 02 · an image SEO skill with a human in the loop" />
+        <ServiceFigure kind="automation" caption={copy.fig02AnImageSEOSkillWith} />
       </div>
       <ol class="cases__list">
         {services.map((c) => (
@@ -116,13 +121,13 @@ const schema = [
 
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[02] Field report</span>
-      <span class="note">In use every day · client name under NDA</span>
+      <span class="note note--ink">{copy.n02FieldReport}</span>
+      <span class="note">{copy.inUseEveryDayClientNameUnder}</span>
     </header>
     <div class="report grid-12">
       <div class="report__visual" data-reveal="up"><WorkVisual kind="captions" /></div>
       <div class="report__text">
-        <h2 class="h2 report__title" data-reveal="lines">Image SEO that runs every day</h2>
+        <h2 class="h2 report__title" data-reveal="lines">{copy.imageSEOThatRunsEveryDay}</h2>
         <dl class="report__steps">
           {report.map((r) => (
             <div class="report__step" data-reveal="up">
@@ -137,10 +142,10 @@ const schema = [
 
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[03] What you get</span>
-      <span class="note">No fixed prices · scoped on your processes</span>
+      <span class="note note--ink">{copy.n03WhatYouGet}</span>
+      <span class="note">{copy.noFixedPricesScopedOnYourProcesses}</span>
     </header>
-    <h2 class="h2 offer__claim" data-reveal="lines">Start small, prove it on real work, then scale what pays back.</h2>
+    <h2 class="h2 offer__claim" data-reveal="lines">{copy.startSmallProveItOnRealWork}</h2>
     <div class="seq__line" data-draw></div>
     <ol class="offer grid-12 seq">
       {offer.map((o) => (
@@ -155,8 +160,8 @@ const schema = [
 
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[04] Stack</span>
-      <span class="note">Chosen per task, swapped when something better proves itself</span>
+      <span class="note note--ink">{copy.n04Stack}</span>
+      <span class="note">{copy.chosenPerTaskSwappedWhenSomethingBetter}</span>
     </header>
     <ul class="stack" data-reveal="up">
       {stack.map((s) => <li>{s}</li>)}
@@ -165,8 +170,8 @@ const schema = [
 
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[05] FAQ</span>
-      <span class="note">Updated · <time datetime={updated.toISOString().slice(0, 10)}>30 Sep 2026</time></span>
+      <span class="note note--ink">{copy.n05FAQ}</span>
+      <span class="note">{copy.updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n30Sep2026}</time></span>
     </header>
     <div class="faqs">
       {faqs.map((f) => (
@@ -180,13 +185,13 @@ const schema = [
 
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[06] Next</span>
-      <span class="note">30 minutes · no slides</span>
+      <span class="note note--ink">{copy.n06Next}</span>
+      <span class="note">{copy.n30MinutesNoSlides}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Which task would you automate first?</h2>
+    <h2 class="display cta__title" data-reveal="lines">{copy.whichTaskWouldYouAutomateFirst}</h2>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
-      <a href="/services/ai-product-integration/" class="btn btn--ghost">See AI in products</a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
+      <a href={route("/services/ai-product-integration/", lang)} class="btn btn--ghost">{copy.seeAIInProducts}</a>
     </div>
   </section>
 </Base>
@@ -216,8 +221,6 @@ const schema = [
     border-top: 1px solid var(--line);
   }
   .hero__foot .lead { max-width: 40ch; color: var(--muted); }
-  .spec { display: grid; grid-template-columns: repeat(2, minmax(9rem, 1fr)); min-width: min(100%, 22rem); border-top: 1px solid var(--line); }
-  .spec div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
   .spec div:nth-child(odd) { padding-right: 1rem; box-shadow: inset -1px 0 var(--line); }
   .spec div:nth-child(even) { padding-left: 1rem; }
 

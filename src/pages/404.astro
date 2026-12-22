@@ -1,40 +1,45 @@
 ---
+import { route, languageOf } from "../i18n/routes";
+import { messages } from "../i18n/messages";
 // 404: the sheet that never compiled. Blueprint left half-drawn + a harness-style error block
 // that reads the broken URL, suggests the closest route and prefills the site search with it.
 // "read" page: no animation JS; the route index is inlined at build time (no fetch).
 import Base from "../layouts/Base.astro";
 import { getPosts, pillarOf, postUrl } from "../lib/blog";
 
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
 const pages = [
-  { title: "Home", url: "/", group: "Page" },
-  { title: "Services", url: "/services/", group: "Page" },
-  { title: "AI for agencies", url: "/services/ai-for-agencies/", group: "Service" },
-  { title: "Web development for agencies", url: "/services/web-development-for-agencies/", group: "Service" },
-  { title: "AI in products", url: "/services/ai-product-integration/", group: "Service" },
-  { title: "About", url: "/about/", group: "Page" },
-  { title: "Blog", url: "/blog/", group: "Page" },
-  { title: "Contact", url: "/contact/", group: "Page" },
-  { title: "Privacy policy", url: "/privacy-policy/", group: "Legal" },
-  { title: "Cookie policy", url: "/cookie-policy/", group: "Legal" },
-  { title: "Accessibility statement", url: "/accessibility/", group: "Legal" },
+  { title: copy.home, url: route("/", lang), group: copy.page },
+  { title: copy.services, url: route("/services/", lang), group: copy.page },
+  { title: copy.aiForAgencies, url: route("/services/ai-for-agencies/", lang), group: copy.service },
+  { title: copy.webDevelopmentForAgencies, url: route("/services/web-development-for-agencies/", lang), group: copy.service },
+  { title: copy.aiInProducts, url: route("/services/ai-product-integration/", lang), group: copy.service },
+  { title: copy.about, url: route("/about/", lang), group: copy.page },
+  { title: "Blog", url: route("/blog/", lang), group: copy.page },
+  { title: copy.contact, url: route("/contact/", lang), group: copy.page },
+  { title: copy.privacyPolicy, url: route("/privacy-policy/", lang), group: "Legal" },
+  { title: copy.cookiePolicy2, url: route("/cookie-policy/", lang), group: "Legal" },
+  { title: copy.accessibilityStatement, url: route("/accessibility/", lang), group: "Legal" },
 ];
-const posts = (await getPosts()).map((p) => ({ title: p.data.title, url: postUrl(p), group: pillarOf(p) }));
+const posts = (await getPosts(lang)).map((p) => ({ title: p.data.title, url: postUrl(p), group: pillarOf(p) }));
 const routes = [...pages, ...posts];
 
 const options = [
-  { key: "1", label: "Search the site", hint: "", href: "" },
-  { key: "2", label: "Read the blog", hint: "/blog/", href: "/blog/" },
-  { key: "3", label: "Write to Pier", hint: "/contact/", href: "/contact/" },
-  { key: "4", label: "Go home", hint: "/", href: "/" },
+  { key: "1", label: copy.searchTheSite, hint: "", href: "" },
+  { key: "2", label: copy.readTheBlog, hint: route("/blog/", lang), href: route("/blog/", lang) },
+  { key: "3", label: copy.writeToPier, hint: route("/contact/", lang), href: route("/contact/", lang) },
+  { key: "4", label: copy.goHome, hint: route("/", lang), href: route("/", lang) },
 ];
 ---
 
-<Base title="Page not found | Pier Gorelli" description="This page does not exist. Search the site or pick a way back." noindex>
+<Base title={copy.pageNotFoundPierGorelli} description={copy.thisPageDoesNotExistSearchThe} noindex>
   <section class="nf wrap" data-nf data-anim>
     <div class="nf__top grid-12">
       <p class="note nf__status">
-        <span class="nf__run a-until">compiling sheet 404<span class="nf__blink">_</span></span>
-        <span class="nf__fail a-after"><span class="nf__x">✗</span> build failed · sheet 404 · exit 404</span>
+        <span class="nf__run a-until">{copy.compilingSheet404}<span class="nf__blink">_</span></span>
+        <span class="nf__fail a-after"><span class="nf__x">✗</span> {copy.buildFailedSheet404Exit404}</span>
       </p>
 
       <figure class="nf__fig" aria-hidden="true">
@@ -43,7 +48,7 @@ const options = [
         <span class="nf__guide nf__guide--v a-grow" style="left: 0; --d: 0.12s"></span>
         <span class="nf__guide nf__guide--v a-grow" style="right: 0; --d: 0.22s"></span>
         <div class="nf__box">
-          <span class="note nf__label a-type" style="--d: 0.55s; --n: 30">sheet 404 · 404×404 · missing</span>
+          <span class="note nf__label a-type" style="--d: 0.55s; --n: 30">{copy.sheet404404404Missing}</span>
           <span class="nf__num a-op" style="--d: 0.6s">404</span>
           <span class="nf__num nf__ink">404</span>
           <span class="nf__cross"></span>
@@ -53,22 +58,22 @@ const options = [
       </figure>
 
       <div class="nf__copy">
-        <h1 class="h2 nf__title a-fade" style="--d: 0.7s">This sheet was <span class="nf__wire">never drawn.</span></h1>
-        <p class="lead nf__lead a-fade" style="--d: 0.9s">The link is broken or the page moved during the redesign. The router has a few guesses.</p>
+        <h1 class="h2 nf__title a-fade" style="--d: 0.7s">{copy.thisSheetWas} <span class="nf__wire">{copy.neverDrawn}</span></h1>
+        <p class="lead nf__lead a-fade" style="--d: 0.9s">{copy.theLinkIsBrokenOrThePage}</p>
       </div>
 
       <div class="term a-fade" style="--d: 0.9s" data-term>
         <div class="term__bar note">
-          <span>~/piergorelli.com · router</span>
-          <span class="term__exit a-after">exit 404</span>
+          <span>{copy.piergorelliComRouter}</span>
+          <span class="term__exit a-after">{copy.exit404}</span>
         </div>
         <div class="term__body">
-          <p class="term__line a-type" style="--d: 1.15s; --n: 32"><span class="term__muted">$</span> GET <span data-path>/this-page/</span></p>
-          <p class="term__line a-type" style="--d: 2.2s; --n: 36"><span class="term__err">✗ 404</span> route not found <span class="term__muted">· {routes.length} routes checked</span></p>
+          <p class="term__line a-type" style="--d: 1.15s; --n: 32"><span class="term__muted">$</span> GET <span data-path>{copy.thisPage}</span></p>
+          <p class="term__line a-type" style="--d: 2.2s; --n: 36"><span class="term__err">✗ 404</span> {copy.routeNotFound} <span class="term__muted">· {routes.length} {copy.routesChecked}</span></p>
 
           <div class="term__block a-fade" style="--d: 2.65s" data-guess hidden>
-            <p class="term__muted">did you mean?</p>
-            <a class="term__guess" data-guess-link href="/">
+            <p class="term__muted">{copy.didYouMean}</p>
+            <a class="term__guess" data-guess-link href={route("/", lang)}>
               <span class="term__caret">›</span>
               <span class="term__stack">
                 <span data-guess-title></span>
@@ -79,7 +84,7 @@ const options = [
           </div>
 
           <div class="term__block">
-            <p class="term__muted a-fade" style="--d: 2.95s">what next?</p>
+            <p class="term__muted a-fade" style="--d: 2.95s">{copy.whatNext}</p>
             <ol class="term__opts" data-opts>
               {options.map((o, i) => (
                 <li class="a-fade" style={`--d: ${3.05 + i * 0.07}s`}>
@@ -96,7 +101,7 @@ const options = [
           <form class="term__prompt a-fade" style="--d: 3.4s" role="search" data-prompt>
             <label for="nf-q" class="term__caret">›</label>
             <span class="term__field">
-              <input id="nf-q" type="search" aria-label="Search pages and posts" placeholder="search pages and posts" autocomplete="off" spellcheck="false" aria-controls="nf-results" />
+              <input id="nf-q" type="search" aria-label={copy.searchPagesAndPosts2} placeholder={copy.searchPagesAndPosts} autocomplete="off" spellcheck="false" aria-controls="nf-results" />
               <span class="term__cursor" aria-hidden="true" data-cursor></span>
             </span>
             <span class="note term__kbd" aria-hidden="true">↵</span>
@@ -106,14 +111,16 @@ const options = [
       </div>
     </div>
 
-    <script is:inline type="application/json" id="nf-routes" set:html={JSON.stringify(routes)} />
+    <script is:inline type="application/json" id="nf-routes" set:html={JSON.stringify(routes).replaceAll("<", "\\u003c")} />
   </section>
 </Base>
 
 <script>
+  import { searchText } from "../i18n/search";
+
   type Route = { title: string; url: string; group: string };
 
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const norm = (s: string) => searchText(s).replace(/[^a-z0-9]+/g, " ").trim();
 
   function lev(a: string, b: string) {
     const row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -157,6 +164,7 @@ const options = [
     const root = document.querySelector<HTMLElement>("[data-nf]");
     const data = document.getElementById("nf-routes");
     if (!root || !data) return;
+    const es = document.documentElement.lang === "es";
     const routes: Route[] = JSON.parse(data.textContent ?? "[]");
 
     const path = decodeURIComponent(location.pathname);
@@ -174,7 +182,7 @@ const options = [
       guess.querySelector<HTMLAnchorElement>("[data-guess-link]")!.href = top.r.url;
       guess.querySelector("[data-guess-url]")!.textContent = top.r.url;
       guess.querySelector("[data-guess-title]")!.textContent = top.r.title;
-      guess.querySelector("[data-guess-score]")!.textContent = `match ${Math.round(top.s * 100)}%`;
+      guess.querySelector("[data-guess-score]")!.textContent = `${es ? "coincidencia" : "match"} ${Math.round(top.s * 100)}%`;
     }
 
     // Search prefilled with the words of the broken URL
@@ -182,7 +190,7 @@ const options = [
     const input = root.querySelector<HTMLInputElement>("#nf-q")!;
     const list = root.querySelector<HTMLElement>("[data-results]")!;
     const optQuery = root.querySelector("[data-opt-query]");
-    if (optQuery && query) optQuery.textContent = ` for “${query}”`;
+    if (optQuery && query) optQuery.textContent = ` ${es ? "para" : "for"} “${query}”`;
 
     const render = () => {
       const q = input.value;
@@ -191,7 +199,7 @@ const options = [
         : [];
       list.innerHTML = q.trim()
         ? hits.map(({ r }) => `<li><a href="${r.url}" class="term__hit"><span class="term__caret">›</span><span>${escape(r.title)}</span><span class="term__muted">${escape(r.group)}</span></a></li>`).join("") ||
-          `<li class="term__muted term__none">0 results. Try “ai”, “astro” or “kubernetes”.</li>`
+          `<li class="term__muted term__none">${es ? "0 resultados. Prueba con «IA», «Astro» o «Kubernetes»." : "0 results. Try “ai”, “astro” or “kubernetes”."}</li>`
         : "";
     };
     // Fake block cursor at the end of the text while the field is not focused

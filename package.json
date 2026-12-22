@@ -8,6 +8,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "qa:i18n": "node tools/qa/i18n.mjs",
     "qa:motion": "node tools/qa/motion.mjs",
     "qa:reveal": "node tools/qa/reveal-jank.mjs",
     "qa:a11y": "node tools/qa/a11y.mjs && node tools/qa/a11y-keyboard.mjs"

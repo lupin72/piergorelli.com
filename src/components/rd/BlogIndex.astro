@@ -1,13 +1,15 @@
 ---
+import { route, locales, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 /**
  * Blog index — shared by /blog/ (all posts) and /blog/topic/[slug]/ (one pillar).
  * Reading page: zero animation JS. Motion is CSS only (inked title, scroll-driven row reveal,
  * cover preview on hover) and disappears with prefers-reduced-motion.
  */
 import { Image } from "astro:assets";
+
 import {
-  PILLARS,
-  PILLAR_INFO,
+  labels, topicsFor,
   pillarKeyOf,
   postUrl,
   topicUrl,
@@ -17,6 +19,9 @@ import {
   type PillarKey,
   type Post,
 } from "../../lib/blog";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 interface Props {
   /** Every post, newest first (numbering and counts are always global). */
@@ -32,9 +37,9 @@ const [featured, ...rest] = shown;
 const list = active ? shown : rest;
 
 const count = (k: PillarKey) => posts.filter((p) => pillarKeyOf(p) === k).length;
-const keys = Object.keys(PILLARS) as PillarKey[];
+const keys = Object.keys(labels(lang)) as PillarKey[];
 const topics = keys.filter((k) => count(k) > 0);
-const pillars = keys.filter((k) => !PILLAR_INFO[k].tag);
+const pillars = keys.filter((k) => !topicsFor(lang)[k].tag);
 
 const years = [...new Set(list.map((p) => p.data.pubDate.getFullYear()))].map((y) => ({
   year: y,
@@ -44,39 +49,39 @@ const years = [...new Set(list.map((p) => p.data.pubDate.getFullYear()))].map((y
 const words = shown.reduce((n, p) => n + wordCount(p), 0);
 const since = Math.min(...shown.map((p) => p.data.pubDate.getFullYear()));
 const spec = [
-  ["Entries", String(shown.length).padStart(2, "0")],
-  ["Words", words.toLocaleString("en")],
-  ["Since", String(since)],
-  ["Last entry", formatDate(shown[0].data.pubDate)],
+  [copy.entries2, String(shown.length).padStart(2, "0")],
+  [copy.words, words.toLocaleString(locales[lang])],
+  [copy.since, String(since)],
+  [copy.lastEntry, formatDate(shown[0].data.pubDate, lang)],
 ];
 
-const info = active ? PILLAR_INFO[active] : undefined;
-const human = active ? `${PILLARS[active]}.` : "Field notes.";
-const machine = info ? info.tagline : "A web development & AI blog, written from real agency projects.";
+const info = active ? topicsFor(lang)[active] : undefined;
+const human = active ? `${labels(lang)[active]}.` : copy.fieldNotes;
+const machine = info ? info.tagline : copy.aWebDevelopmentAIBlogWrittenFrom;
 ---
 
 <section class="bhead wrap">
   <div class="bhead__top note">
-    <nav aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a>{" / "}
-      {active ? <><a href="/blog/" class="link">Blog</a>{" / "}<span class="note--ink">{PILLARS[active]}</span></> : <span class="note--ink">Blog</span>}
+    <nav aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a>{" / "}
+      {active ? <><a href={route("/blog/", lang)} class="link">Blog</a>{" / "}<span class="note--ink">{labels(lang)[active]}</span></> : <span class="note--ink">Blog</span>}
     </nav>
-    <span>[Blog / 04]</span>
-    <span class="hide-sm">{info?.tag ? "tag · outside the themes" : "Dev · AI · Agencies · Reviews"}</span>
-    <span>Notes from current work</span>
+    <span>{copy.blog04}</span>
+    <span class="hide-sm">{info?.tag ? copy.tagOutsideTheThemes : copy.devAIAgenciesReviews}</span>
+    <span>{copy.notesFromCurrentWork}</span>
   </div>
 
   <h1 class="bhead__title">
     <span class="bhead__human display">{human}</span>
     <span class="bhead__machine h3">{machine}</span>
   </h1>
-  <span class="bhead__dim note" aria-hidden="true">↤ h1 · var(--step-5) · ls −0.055em ↦</span>
+  <span class="bhead__dim note" aria-hidden="true">{copy.h1VarStep5Ls0055em}</span>
 
   <div class="bhead__foot grid-12">
     <p class="bhead__lead lead">
       {info
         ? info.body
-        : "Notes on web development and applied AI from 25 years of building for creative agencies: Astro, GSAP, WordPress, n8n, LLM integrations: what worked, what broke, and why."}
+        : copy.notesOnWebDevelopmentAndAppliedAI}
     </p>
     <dl class="spec">
       {spec.map(([k, v]) => (
@@ -84,18 +89,18 @@ const machine = info ? info.tagline : "A web development & AI blog, written from
       ))}
     </dl>
     <div class="bhead__actions">
-      <button type="button" class="btn" data-action="palette">Search posts <kbd class="note">⌘K</kbd></button>
-      <a href="/rss.xml" class="btn btn--ghost">RSS</a>
+      <button type="button" class="btn" data-action="palette">{copy.searchPosts} <kbd class="note">⌘K</kbd></button>
+      <a href={(lang === "es" ? "/es/rss.xml" : "/rss.xml")} class="btn btn--ghost">RSS</a>
     </div>
   </div>
 
-  <nav class="topics" aria-label="Topics">
+  <nav class="topics" aria-label={copy.topics}>
     <ul>
-      <li><a href="/blog/" class="topic" aria-current={active ? undefined : "page"}>All <span class="note">{posts.length}</span></a></li>
+      <li><a href={route("/blog/", lang)} class="topic" aria-current={active ? undefined : "page"}>{copy.all} <span class="note">{posts.length}</span></a></li>
       {topics.map((k) => (
         <li>
-          <a href={topicUrl(k)} class="topic" aria-current={k === active ? "page" : undefined}>
-            {PILLARS[k]} <span class="note">{count(k)}</span>
+          <a href={topicUrl(k, lang)} class="topic" aria-current={k === active ? "page" : undefined}>
+            {labels(lang)[k]} <span class="note">{count(k)}</span>
           </a>
         </li>
       ))}
@@ -106,23 +111,23 @@ const machine = info ? info.tagline : "A web development & AI blog, written from
 {!active && featured && (
   <section class="section wrap featured">
     <header class="section-head">
-      <span class="note note--ink">Latest entry</span>
+      <span class="note note--ink">{copy.latestEntry}</span>
       <span class="note">{number(featured)}</span>
     </header>
     <a href={postUrl(featured)} class="feat grid-12">
       <figure class="feat__cover">
         <Image src={featured.data.cover} alt={featured.data.alt} widths={[640, 1024, 1400]} sizes="(min-width: 768px) 58vw, 100vw" loading="eager" fetchpriority="high" />
-        <figcaption class="note">fig. 01 · {featured.data.alt}</figcaption>
+        <figcaption class="note">{copy.fig01} {featured.data.alt}</figcaption>
       </figure>
       <div class="feat__body">
-        <span class="note note--accent">{PILLARS[pillarKeyOf(featured)]}</span>
+        <span class="note note--accent">{labels(lang)[pillarKeyOf(featured)]}</span>
         <h2 class="feat__title h2">{featured.data.title}</h2>
         <p class="feat__desc">{featured.data.description}</p>
         <dl class="feat__meta">
-          <div><dt class="note">Published</dt><dd>{formatDate(featured.data.pubDate)}</dd></div>
-          <div><dt class="note">Reading</dt><dd>{readingMinutes(featured)} min</dd></div>
+          <div><dt class="note">{copy.published}</dt><dd>{formatDate(featured.data.pubDate, lang)}</dd></div>
+          <div><dt class="note">{copy.reading}</dt><dd>{readingMinutes(featured)} min</dd></div>
         </dl>
-        <span class="feat__cta">Read the entry <span class="arrow" aria-hidden="true">→</span></span>
+        <span class="feat__cta">{copy.readTheEntry} <span class="arrow" aria-hidden="true">→</span></span>
       </div>
     </a>
   </section>
@@ -131,27 +136,27 @@ const machine = info ? info.tagline : "A web development & AI blog, written from
 {list.length > 0 && (
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[01] Index</span>
-      <span class="note">{list.length} {list.length === 1 ? "entry" : "entries"} · newest first</span>
+      <span class="note note--ink">{copy.n01Index}</span>
+      <span class="note">{list.length} {list.length === 1 ? copy.entry : copy.entries} {copy.newestFirst}</span>
     </header>
     {years.map(({ year, posts: items }) => (
       <div class="year">
         <h2 class="year__head">
           <span class="year__n outline-text">{year}</span>
-          <span class="note">{items.length} {items.length === 1 ? "entry" : "entries"}</span>
+          <span class="note">{items.length} {items.length === 1 ? copy.entry : copy.entries}</span>
         </h2>
         <ol class="entries">
           {items.map((p) => (
             <li>
               <a href={postUrl(p)} class="entry grid-12">
                 <span class="entry__n note">{number(p)}</span>
-                <time class="entry__date note" datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time>
+                <time class="entry__date note" datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate, lang)}</time>
                 <span class="entry__main">
                   <span class="entry__title">{p.data.title}</span>
                   <span class="entry__desc">{p.data.description}</span>
                 </span>
                 <span class="entry__meta note">
-                  <span>{PILLARS[pillarKeyOf(p)]}</span>
+                  <span>{labels(lang)[pillarKeyOf(p)]}</span>
                   <span>{readingMinutes(p)} min</span>
                 </span>
                 <span class="entry__arrow" aria-hidden="true">→</span>
@@ -169,18 +174,18 @@ const machine = info ? info.tagline : "A web development & AI blog, written from
 
 <section class="section wrap">
   <header class="section-head">
-    <span class="note note--ink">[02] What I write about</span>
-    <span class="note">Four themes · written between projects</span>
+    <span class="note note--ink">{copy.n02WhatIWriteAbout}</span>
+    <span class="note">{copy.fourThemesWrittenBetweenProjects}</span>
   </header>
   <ul class="pillars grid-12">
     {pillars.map((k, i) => (
       <li class:list={["pillar", { "is-active": k === active }]}>
         <span class="note">{String(i + 1).padStart(2, "0")}</span>
-        <h3 class="pillar__title">{PILLARS[k]}</h3>
-        <p class="pillar__body">{PILLAR_INFO[k].body}</p>
+        <h3 class="pillar__title">{labels(lang)[k]}</h3>
+        <p class="pillar__body">{topicsFor(lang)[k].body}</p>
         {count(k) > 0
-          ? <a href={topicUrl(k)} class="note note--ink link pillar__link">{count(k)} {count(k) === 1 ? "entry" : "entries"} →</a>
-          : <span class="note pillar__link">First entry coming soon</span>}
+          ? <a href={topicUrl(k, lang)} class="note note--ink link pillar__link">{count(k)} {count(k) === 1 ? copy.entry : copy.entries} →</a>
+          : <span class="note pillar__link">{copy.firstEntryComingSoon}</span>}
       </li>
     ))}
   </ul>
@@ -188,17 +193,17 @@ const machine = info ? info.tagline : "A web development & AI blog, written from
 
 <section class="section wrap subscribe">
   <header class="section-head">
-    <span class="note note--ink">[03] Subscribe</span>
-    <span class="note">RSS · LinkedIn · in English</span>
+    <span class="note note--ink">{copy.n03Subscribe}</span>
+    <span class="note">{copy.rssLinkedInInEnglish}</span>
   </header>
   <div class="grid-12">
-    <h2 class="h2 subscribe__title">No schedule. No newsletter spam.</h2>
+    <h2 class="h2 subscribe__title">{copy.noScheduleNoNewsletterSpam}</h2>
     <div class="subscribe__body">
-      <p>Follow along via RSS or on LinkedIn, where every post goes out the day it's published. Got a topic you'd like me to dig into, or a project behind the question? Write me.</p>
+      <p>{copy.followAlongViaRSSOrOnLinkedIn}</p>
       <div class="bhead__actions">
-        <a href="/rss.xml" class="btn">RSS feed <span class="arrow">→</span></a>
+        <a href={(lang === "es" ? "/es/rss.xml" : "/rss.xml")} class="btn">{copy.rssFeed} <span class="arrow">→</span></a>
         <a href="https://www.linkedin.com/in/piergorelli/" class="btn btn--ghost" target="_blank" rel="me noopener">LinkedIn <span class="arrow">↗</span></a>
-        <a href="/contact/" class="btn btn--ghost">Suggest a topic</a>
+        <a href={route("/contact/", lang)} class="btn btn--ghost">{copy.suggestATopic}</a>
       </div>
     </div>
   </div>

@@ -1,6 +1,11 @@
 ---
+import { route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import Base from "../../layouts/Base.astro";
 import { CAL_URL, EMAIL } from "../../data/site";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 const SITE = "https://piergorelli.com";
 const PAGE = `${SITE}/work/piergorelli-com/`;
@@ -8,26 +13,26 @@ const PAGE = `${SITE}/work/piergorelli-com/`;
 // Measured with tools/qa/js-weight.mjs (gzip, as the browser loads it) and Lighthouse mobile on the local build.
 // Provisional until launch: re-measure on production and fill in `measured`.
 const updated = new Date("2026-09-30");
-const measured = { date: "30 Sep 2026", where: "local build, provisional" };
+const measured = { date: copy.n30Sep2026, where: copy.localBuildProvisional };
 const pageTypes = [
-  { name: "Showcase", pages: "Home · Services · About · Contact", js: 63, lighthouse: ["98", "100", "96", "100"], loads: "Common code + GSAP, Lenis, motion, WebGL hero" },
-  { name: "Reading", pages: "Blog · Articles · Legal · 404", js: 8, lighthouse: ["99", "100", "100", "100"], loads: "Common code: theme, ⌘K, View Transitions" },
+  { name: copy.showcase, pages: copy.homeServicesAboutContact, js: 63, lighthouse: ["98", "100", "96", "100"], loads: copy.commonCodeGSAPLenisMotionWebGLHero },
+  { name: copy.reading, pages: copy.blogArticlesLegal404, js: 8, lighthouse: ["99", "100", "100", "100"], loads: copy.commonCodeThemeKViewTransitions },
 ];
 const maxJs = Math.max(...pageTypes.map((p) => p.js));
 
 const build = [
-  { n: "01", title: "Static by default", body: "Astro 7 and Tailwind 4. Every page is HTML generated at build time, with no framework running in the browser." },
-  { n: "02", title: "Motion on demand", body: "GSAP and Lenis load only on showcase pages. The WebGL contour lines in the hero are a shader of about 2 KB." },
-  { n: "03", title: "Transitions", body: "Native View Transitions. The monogram sheet loads when the pointer or the focus reaches a link, not before." },
-  { n: "04", title: "The blueprint layer", body: "A grid behind every page (⌥G), ⌘K for everything else, a blueprint cursor, and a ruler in the header that follows your reading with no JavaScript." },
-  { n: "05", title: "Accessible first", body: "WCAG 2.1 AA. With reduced motion there is no intro and no custom cursor, and the content is visible at once. Everything works from the keyboard." },
+  { n: "01", title: copy.staticByDefault, body: copy.astro7AndTailwind4EveryPage },
+  { n: "02", title: copy.motionOnDemand, body: copy.gsapAndLenisLoadOnlyOnShowcase },
+  { n: "03", title: copy.transitions, body: copy.nativeViewTransitionsTheMonogramSheetLoads },
+  { n: "04", title: copy.theBlueprintLayer, body: copy.aGridBehindEveryPageGK },
+  { n: "05", title: copy.accessibleFirst, body: copy.wcag21AAWithReducedMotion },
 ];
 
 const checks = [
-  { k: "axe", v: "0 violations on 26 pages" },
-  { k: "Keyboard", v: "Every page, every control" },
-  { k: "Reduced motion", v: "No intro, no cursor, content at once" },
-  { k: "Reflow", v: "No horizontal scroll at 320 px" },
+  { k: "axe", v: copy.n0ViolationsOn26Pages },
+  { k: copy.keyboard2, v: copy.everyPageEveryControl },
+  { k: copy.reducedMotion, v: copy.noIntroNoCursorContentAtOnce },
+  { k: copy.reflow, v: copy.noHorizontalScrollAt320Px },
 ];
 
 const schema = [
@@ -35,19 +40,19 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     "@id": `${PAGE}#work`,
-    name: "piergorelli.com, redesigned",
+    name: copy.piergorelliComRedesigned,
     url: PAGE,
     dateCreated: "2026",
     dateModified: updated.toISOString().slice(0, 10),
     creator: { "@type": "Person", "@id": `${SITE}/#person`, name: "Pier Gorelli" },
-    about: "Redesign of piergorelli.com: motion on showcase pages, almost no JavaScript on reading pages.",
+    about: copy.redesignOfPiergorelliComMotionOnShowcase,
   },
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: "Work", item: `${SITE}/#work` },
+      { "@type": "ListItem", position: 1, name: copy.home, item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: copy.work, item: `${SITE}/#work` },
       { "@type": "ListItem", position: 3, name: "piergorelli.com", item: PAGE },
     ],
   },
@@ -55,32 +60,32 @@ const schema = [
 ---
 
 <Base
-  title="piergorelli.com Redesign: Case Study | Pier Gorelli"
-  description="How I rebuilt my own site: GSAP, WebGL and View Transitions on showcase pages, about 8 KB of JavaScript on reading pages. Measured, accessible, open to inspection."
+  title={copy.piergorelliComRedesignCaseStudyPierGorelli}
+  description={copy.howIRebuiltMyOwnSiteGSAP}
   motion="showcase"
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <a href="/#work" class="link">Work</a> / <span class="note--ink">piergorelli.com</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <a href={route("/", lang) + "#work"} class="link">{copy.work}</a> / <span class="note--ink">piergorelli.com</span>
     </nav>
-    <p class="note">[Work / 01.1 · Case study · 2026]</p>
+    <p class="note">{copy.work011CaseStudy2026}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">My own site, redesigned.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">Motion where it shows the work. About 8&nbsp;KB of JavaScript where you read.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.myOwnSiteRedesigned}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.motionWhereItShowsTheWorkAbout}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>17</span> tokens · <span data-gen-ms>1320</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>17</span> {copy.tokens} <span data-gen-ms>1320</span> ms</p>
 
     <div class="hero__foot" data-hero-fade>
       <p class="lead">
-        You're using it right now, so every number on this page can be checked.
+        {copy.youReUsingItRightNowSo}
       </p>
       <dl class="spec" data-bp="dl.tolerances">
-        <div><dt class="note">Stack</dt><dd>Astro 7</dd></div>
-        <div><dt class="note">Motion</dt><dd>GSAP · WebGL</dd></div>
-        <div><dt class="note">Access</dt><dd>WCAG 2.1 AA</dd></div>
-        <div><dt class="note">Reading JS</dt><dd>≈ 8 KB</dd></div>
+        <div><dt class="note">{copy.stack}</dt><dd>{copy.astro7}</dd></div>
+        <div><dt class="note">{copy.motion}</dt><dd>{copy.gsapWebGL}</dd></div>
+        <div><dt class="note">{copy.access2}</dt><dd>{copy.wcag21AA}</dd></div>
+        <div><dt class="note">{copy.readingJS}</dt><dd>{copy.n8KB}</dd></div>
       </dl>
     </div>
   </section>
@@ -88,13 +93,13 @@ const schema = [
   <!-- ── 01 Context ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[01] Context</span>
-      <span class="note">2024 → 2026 · Updated <time datetime={updated.toISOString().slice(0, 10)}>30 Sep 2026</time></span>
+      <span class="note note--ink">{copy.n01Context}</span>
+      <span class="note">{copy.n20242026Updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n30Sep2026}</time></span>
     </header>
     <div class="story grid-12">
-      <h2 class="h2 story__title" data-reveal="lines">It worked. It didn't feel like mine.</h2>
+      <h2 class="h2 story__title" data-reveal="lines">{copy.itWorkedItDidnTFeelLike}</h2>
       <p class="lead story__text" data-reveal="up">
-        I built the previous version in 2024. It worked, but it didn't feel like mine: no motion design, an interface that didn't represent me, and little to read beyond the pages that sell. It also said nothing about the AI work I do with agencies now.
+        {copy.iBuiltThePreviousVersionIn2024}
       </p>
     </div>
   </section>
@@ -102,13 +107,13 @@ const schema = [
   <!-- ── 02 The hard part ─────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[02] The hard part</span>
-      <span class="note">Constraint</span>
+      <span class="note note--ink">{copy.n02TheHardPart}</span>
+      <span class="note">{copy.constraint}</span>
     </header>
     <div class="story grid-12">
-      <h2 class="h2 story__title" data-reveal="lines">Ambitious motion is a cost every page pays.</h2>
+      <h2 class="h2 story__title" data-reveal="lines">{copy.ambitiousMotionIsACostEveryPage}</h2>
       <p class="lead story__text" data-reveal="up">
-        I wanted a compile intro, WebGL contour lines and page transitions through the monogram, without someone reading an article downloading any of it.
+        {copy.iWantedACompileIntroWebGLContour}
       </p>
     </div>
   </section>
@@ -116,17 +121,17 @@ const schema = [
   <!-- ── 03 The decision ──────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[03] The decision</span>
-      <span class="note">2 page types</span>
+      <span class="note note--ink">{copy.n03TheDecision}</span>
+      <span class="note">{copy.n2PageTypes}</span>
     </header>
     <div class="story grid-12">
-      <h2 class="h2 story__title" data-reveal="lines">Two kinds of page.</h2>
+      <h2 class="h2 story__title" data-reveal="lines">{copy.twoKindsOfPage}</h2>
       <div class="story__text">
         <p class="lead" data-reveal="up">
-          Showcase pages load GSAP, Lenis and the WebGL hero. Reading pages load only what every page needs: theme, ⌘K and View Transitions. The alternative was one animated site, end to end.
+          {copy.showcasePagesLoadGSAPLenisAndThe}
         </p>
         <p class="lead" data-reveal="up">
-          I also tried complex, illustration-style animations for the About page, and dropped them: they risked eating resources without adding anything.
+          {copy.iAlsoTriedComplexIllustrationStyleAnimations}
         </p>
       </div>
     </div>
@@ -144,8 +149,8 @@ const schema = [
   <!-- ── 04 Build ─────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[04] Build</span>
-      <span class="note">{build.length} parts</span>
+      <span class="note note--ink">{copy.n04Build}</span>
+      <span class="note">{build.length} {copy.parts}</span>
     </header>
     <div class="build-line" data-draw></div>
     <ol class="build-list">
@@ -162,14 +167,14 @@ const schema = [
   <!-- ── 05 Proof ─────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[05] Proof</span>
-      <span class="note">Measured · {measured.date} · {measured.where}</span>
+      <span class="note note--ink">{copy.n05Proof}</span>
+      <span class="note">{copy.measured} {measured.date} · {measured.where}</span>
     </header>
     <div class="proof">
       <table class="proof__table" data-reveal="up">
-        <caption class="note">JavaScript (gzip, as the browser loads it) and Lighthouse mobile: performance · accessibility · best practices · SEO</caption>
+        <caption class="note">{copy.javascriptGzipAsTheBrowserLoadsIt}</caption>
         <thead>
-          <tr><th scope="col" class="note">Page type</th><th scope="col" class="note">JavaScript</th><th scope="col" class="note">Lighthouse</th></tr>
+          <tr><th scope="col" class="note">{copy.pageType}</th><th scope="col" class="note">JavaScript</th><th scope="col" class="note">Lighthouse</th></tr>
         </thead>
         <tbody>
           {pageTypes.map((t) => (
@@ -193,12 +198,12 @@ const schema = [
   <!-- ── 06 CTA ───────────────────────────────────────────── -->
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[06] Next</span>
-      <span class="note">30 minutes</span>
+      <span class="note note--ink">{copy.n06Next}</span>
+      <span class="note">{copy.n30Minutes}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Want this for a client's site?</h2>
+    <h2 class="display cta__title" data-reveal="lines">{copy.wantThisForAClientSSite}</h2>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
       <a href={`mailto:${EMAIL}`} class="btn btn--ghost">{EMAIL}</a>
     </div>
   </section>

@@ -1,10 +1,16 @@
 ---
+import { blogPair } from "../lib/blog";
+import { pagePair, schemaUrl, locales, languageOf } from "../i18n/routes";
+import { messages } from "../i18n/messages";
 import { ClientRouter } from "astro:transitions";
 import Header from "../components/rd/Header.astro";
 import Footer from "../components/rd/Footer.astro";
 import Preloader from "../components/rd/Preloader.astro";
 import Monogram from "../components/rd/Monogram.astro";
 import "../styles/redesign.css";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 interface Props {
   title: string;
@@ -25,8 +31,8 @@ const {
   title,
   description,
   motion = "read",
-  image = "/og-default.png",
-  imageAlt = "Pier Gorelli: I do dev. Web & AI development for creative agencies, when the idea is hard to build.",
+  image = lang === "es" ? "/og-default-es.png" : "/og-default.png",
+  imageAlt = copy.pierGorelliIDoDevWebAI,
   type = "website",
   schema = [],
   preloader = false,
@@ -34,22 +40,49 @@ const {
 } = Astro.props;
 
 const site = Astro.site ?? new URL("https://piergorelli.com");
-const canonical = new URL(Astro.url.pathname, site).href;
+const pathname = Astro.url.pathname.replace(/\/?$/, "/");
+const path = pathname === "/404/" || pathname === "/404.html/" ? "/404.html" : pathname;
+const canonical = new URL(path, site).href;
+const links = pagePair(path) ?? await blogPair(path);
 const ogImage = new URL(image, site).href;
 ---
 
 <!doctype html>
-<html lang="en" data-motion={motion} data-theme="light" data-accent="blue">
+<html lang={lang} data-motion={motion} data-theme="light" data-accent="blue">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (() => {
+        // Run only on the initial document, never on a ClientRouter swap.
+        if (window.pgLanguagesReady) return;
+        window.pgLanguagesReady = true;
+        document.addEventListener("click", (event) => {
+          const link = event.target.closest?.("[data-language]");
+          if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          try { localStorage.setItem("pg-language", link.dataset.language); } catch {}
+        }, true);
+        if (location.pathname !== "/" || (document.referrer && new URL(document.referrer).origin === location.origin)) return;
+        if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+        let preferred;
+        try { preferred = localStorage.getItem("pg-language"); } catch {}
+        if (preferred !== "en" && preferred !== "es") {
+          preferred = (navigator.languages || [navigator.language])
+            .map((code) => code.toLowerCase().split("-")[0])
+            .find((code) => code === "en" || code === "es");
+        }
+        if (preferred === "es") location.replace("/es/" + location.search + location.hash);
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="alternate" hreflang="en" href={canonical} />
-    <link rel="alternate" hreflang="x-default" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title="Pier Gorelli | Blog" href="/rss.xml" />
+    {Object.entries(links).map(([code, href]) => (
+      <link rel="alternate" hreflang={code} href={new URL(href, site).href} />
+    ))}
+    {links.en && <link rel="alternate" hreflang="x-default" href={new URL(links.en, site).href} />}
+    <link rel="alternate" type="application/rss+xml" title={copy.pierGorelliBlog} href={(lang === "es" ? "/es/rss.xml" : "/rss.xml")} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" id="favicon" />
     <meta name="theme-color" content="#f4f4f0" />
     <meta name="generator" content={Astro.generator} />
@@ -63,12 +96,12 @@ const ogImage = new URL(image, site).href;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Pier Gorelli" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={locales[lang].replace("-", "_")} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@PGorelli91424" />
 
     {schema.map((item) => (
-      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+      <script type="application/ld+json" set:html={JSON.stringify(item, (_, value) => schemaUrl(value, lang)).replaceAll("<", "\\u003c")} />
     ))}
 
     <!-- Theme + accent before first paint; re-applied after every client-side navigation. -->
@@ -107,9 +140,9 @@ const ogImage = new URL(image, site).href;
   </head>
 
   <body class="frame">
-    <a href="#main" class="skip note">Skip to content</a>
+    <a href="#main" class="skip note">{copy.skipToContent}</a>
     {preloader && <Preloader />}
-    <Header />
+    <Header links={links} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -118,8 +151,8 @@ const ogImage = new URL(image, site).href;
     <div class="pt" transition:persist="pt" aria-hidden="true">
       <div class="pt__cols grid-12">{Array.from({ length: 12 }, () => <span />)}</div>
       <div class="pt__meta note">
-        <span>Plotting <span class="pt__to"></span></span>
-        <span>rev. 2026</span>
+        <span>{copy.plotting} <span class="pt__to"></span></span>
+        <span>{copy.rev2026}</span>
       </div>
       <div class="pt__stage">
         <span class="pt__guide pt__guide--h" style="top: 0" />
@@ -130,7 +163,7 @@ const ogImage = new URL(image, site).href;
         <Monogram class="pt__mark" />
       </div>
       <div class="pt__meta note">
-        <span>Pier Gorelli · web &amp; AI dev</span>
+        <span>{copy.pierGorelliWebAIDev}</span>
         <span class="pt__count">0%</span>
       </div>
     </div>

@@ -3,7 +3,7 @@ title: 'Is it still worth developing on WordPress in 2025?'
 pubDate: 2025-01-11
 description: 'Is WordPress still worth it in 2025? Explore its relevance, technical viability, alternatives like Laravel, JamStack, and the rise of Drupal CMS.'
 author: 'Pier Gorelli'
-cover: "./images/wordpress.jpg"
+cover: "../images/wordpress.jpg"
 alt: 'Wordpress'
 tags: ["wordpress", "development"]
 ---

@@ -1,16 +1,15 @@
 ---
+import { route, locales, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import { render } from "astro:content";
 import { Image, getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
-import { getPosts, pillarOf, pillarKeyOf, topicUrl, postUrl, wordCount, readingMinutes, formatDate, type Post } from "../../lib/blog";
+import { articlePaths, pillarOf, pillarKeyOf, topicUrl, postUrl, wordCount, readingMinutes, formatDate, type Post } from "../../lib/blog";
 
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, next: posts[i + 1] ?? posts[0] },
-  }));
-}
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
+export const getStaticPaths = () => articlePaths("en");
 
 interface Props {
   post: Post;
@@ -28,6 +27,7 @@ const schema = [
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    inLanguage: lang,
     headline: post.data.title,
     description: post.data.description,
     image: new URL(og.src, site).href,
@@ -45,7 +45,7 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://piergorelli.com/" },
+      { "@type": "ListItem", position: 1, name: copy.home, item: "https://piergorelli.com/" },
       { "@type": "ListItem", position: 2, name: "Blog", item: "https://piergorelli.com/blog/" },
       { "@type": "ListItem", position: 3, name: post.data.title, item: url },
     ],
@@ -53,18 +53,18 @@ const schema = [
 ];
 
 const meta = [
-  ["Pillar", pillarOf(post)],
-  ["Published", formatDate(post.data.pubDate)],
-  ["Reading", `${readingMinutes(post)} min`],
-  ["Words", wordCount(post).toLocaleString("en")],
+  [copy.pillar, pillarOf(post)],
+  [copy.published, formatDate(post.data.pubDate, lang)],
+  [copy.reading, `${readingMinutes(post)} min`],
+  [copy.words, wordCount(post).toLocaleString(locales[lang])],
 ];
 ---
 
 <Base title={`${post.data.title} | Pier Gorelli`} description={post.data.description} motion="read" type="article" image={og.src} imageAlt={post.data.title} schema={schema}>
   <article class="article wrap">
     <header class="article__head">
-      <nav class="note crumbs" aria-label="Breadcrumb">
-        <a href="/" class="link">Home</a> / <a href="/blog/" class="link">Blog</a> / <a href={topicUrl(pillarKeyOf(post))} class="link note--ink">{pillarOf(post)}</a>
+      <nav class="note crumbs" aria-label={copy.breadcrumb}>
+        <a href={route("/", lang)} class="link">{copy.home}</a> / <a href={route("/blog/", lang)} class="link">Blog</a> / <a href={topicUrl(pillarKeyOf(post), lang)} class="link note--ink">{pillarOf(post)}</a>
       </nav>
       <h1 class="h1 article__title">{post.data.title}</h1>
       <p class="lead article__desc">{post.data.description}</p>
@@ -77,13 +77,13 @@ const meta = [
 
     <figure class="article__cover">
       <Image src={post.data.cover} alt={post.data.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1024px) 80vw, 100vw" loading="eager" fetchpriority="high" />
-      <figcaption class="note">fig. 00 · {post.data.alt}</figcaption>
+      <figcaption class="note">{copy.fig00} {post.data.alt}</figcaption>
     </figure>
 
     <div class="article__body grid-12">
       {toc.length > 1 && (
         <aside class="toc">
-          <p class="note note--ink">Contents</p>
+          <p class="note note--ink">{copy.contents}</p>
           <ol>
             {toc.map((h, i) => (
               <li><a href={`#${h.slug}`} class="link"><span class="note">{String(i + 1).padStart(2, "0")}</span> {h.text}</a></li>
@@ -98,13 +98,13 @@ const meta = [
 
     <footer class="article__foot grid-12">
       <div class="author">
-        <p class="note">Written by</p>
+        <p class="note">{copy.writtenBy}</p>
         <p class="h3">Pier Gorelli</p>
-        <p class="author__bio">Freelance web &amp; AI developer for creative agencies. 25 years of shipping, based in Valencia.</p>
-        <a href="/contact/" class="btn">Work with me <span class="arrow">→</span></a>
+        <p class="author__bio">{copy.freelanceWebAIDeveloperForCreativeAgencies2}</p>
+        <a href={route("/contact/", lang)} class="btn">{copy.workWithMe} <span class="arrow">→</span></a>
       </div>
       <a href={postUrl(next)} class="next">
-        <span class="note">Next post · {pillarOf(next)}</span>
+        <span class="note">{copy.nextPost} {pillarOf(next)}</span>
         <span class="h2 next__title">{next.data.title}</span>
       </a>
     </footer>
@@ -157,6 +157,7 @@ const meta = [
   .prose :global(hr) { border: 0; border-top: 1px solid var(--line); margin-block: 3em; }
   .prose :global(img) { border-radius: 4px; }
   .prose :global(:not(pre) > code) {
+    overflow-wrap: anywhere;
     font-family: var(--font-mono);
     font-size: 0.88em;
     padding: 0.1em 0.35em;

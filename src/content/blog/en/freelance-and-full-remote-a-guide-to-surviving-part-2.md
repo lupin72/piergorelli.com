@@ -3,7 +3,7 @@ title: 'Freelance and full remote: a guide to surviving. Part 2'
 pubDate: 2025-01-25
 description: 'A practical guide to remote freelancing: tips to stay organized, manage stress, and boost productivity while working from home.'
 author: 'Pier Gorelli'
-cover: "./images/freelancing.jpg"
+cover: "../images/freelancing.jpg"
 alt: 'Wordpress'
 tags: ["frelancing"]
 ---

@@ -1,20 +1,25 @@
 ---
+import { languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 /**
  * First-visit intro: the monogram plots itself while a counter runs to 100,
  * then the sheet lifts. Pure CSS, so it never blocks on JS. Shown once per session
  * (html[data-preloaded] is set by the head script in Base.astro).
  */
 import Monogram from "./Monogram.astro";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 ---
 
 <div class="preloader" data-preloader aria-hidden="true">
   <div class="preloader__meta note">
-    <span>Plotting piergorelli.com</span>
-    <span>rev. 2026</span>
+    <span>{copy.plottingPiergorelliCom}</span>
+    <span>{copy.rev2026}</span>
   </div>
   <Monogram class="preloader__mark is-plotting" />
   <div class="preloader__meta note">
-    <span>Human + machine</span>
+    <span>{copy.humanMachine}</span>
     <span class="preloader__count"></span>
   </div>
 </div>

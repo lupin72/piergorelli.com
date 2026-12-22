@@ -3,7 +3,7 @@ title: 'Review: Hidden potential by Adam Grant'
 pubDate: 2024-12-28
 description: "Discover Adam Grant's Hidden Potential, a guide to unlocking growth, fostering talent, and achieving success beyond innate abilities. Inspiring and practical!"
 author: 'Pier Gorelli'
-cover: "./images/hidden-potential-adam-grant.png"
+cover: "../images/hidden-potential-adam-grant.png"
 alt: 'Hidden potential by Adam Grant'
 tags: ["book", "review", "personal growth"]
 ---

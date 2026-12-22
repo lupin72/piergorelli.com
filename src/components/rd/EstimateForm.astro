@@ -1,4 +1,9 @@
 ---
+import { route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 /**
  * Entry point of the WordPress redesign offer: site address + email → written estimate.
  * Netlify form "wordpress-estimate". Without JS it posts natively and lands on /contact/thanks/.
@@ -11,63 +16,63 @@
     class="estimate"
     name="wordpress-estimate"
     method="POST"
-    action="/contact/thanks/"
+    action={route("/contact/thanks/", lang)}
     data-netlify="true"
     netlify-honeypot="bot-field"
     data-estimate
   >
     <input type="hidden" name="form-name" value="wordpress-estimate" />
     <p class="estimate__hp" hidden>
-      <label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      <label>{copy.leaveThisEmpty} <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
     </p>
 
     <div class="field" data-reveal="up">
       <label for="e-url" class="field__label">
-        <span class="note note--accent" aria-hidden="true">01</span> <span class="note note--ink">Your site's address</span> <span class="note">Required</span>
+        <span class="note note--accent" aria-hidden="true">01</span> <span class="note note--ink">{copy.yourSiteSAddress}</span> <span class="note">{copy.required}</span>
       </label>
-      <input id="e-url" name="url" class="field__input" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" pattern="\S+\.\S+" required placeholder="yourbusiness.com" />
-      <p class="field__error note" id="e-url-error" data-error-for="e-url" hidden>Please enter your site's address, like yourbusiness.com.</p>
+      <input id="e-url" name="url" class="field__input" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" pattern="\S+\.\S+" required placeholder={lang === "es" ? "tuempresa.es" : "yourbusiness.com"} />
+      <p class="field__error note" id="e-url-error" data-error-for="e-url" hidden>{copy.pleaseEnterYourSiteSAddressLike}</p>
     </div>
 
     <div class="field" data-reveal="up">
       <label for="e-email" class="field__label">
-        <span class="note note--accent" aria-hidden="true">02</span> <span class="note note--ink">Your email</span> <span class="note">Required</span>
+        <span class="note note--accent" aria-hidden="true">02</span> <span class="note note--ink">{copy.yourEmail}</span> <span class="note">{copy.required}</span>
       </label>
-      <input id="e-email" name="email" type="email" class="field__input" autocomplete="email" required placeholder="you@yourbusiness.com" />
-      <p class="field__error note" id="e-email-error" data-error-for="e-email" hidden>Please enter a valid email address, like you@yourbusiness.com.</p>
+      <input id="e-email" name="email" type="email" class="field__input" autocomplete="email" required placeholder={lang === "es" ? "hola@tuempresa.es" : "you@yourbusiness.com"} />
+      <p class="field__error note" id="e-email-error" data-error-for="e-email" hidden>{lang === "es" ? "Introduce un correo válido, por ejemplo, hola@tuempresa.es." : "Please enter a valid email address, like you@yourbusiness.com."}</p>
     </div>
 
     <div class="field" data-reveal="up">
       <label for="e-message" class="field__label">
-        <span class="note note--accent" aria-hidden="true">03</span> <span class="note note--ink">What bothers you about it?</span> <span class="note">Optional</span>
+        <span class="note note--accent" aria-hidden="true">03</span> <span class="note note--ink">{copy.whatBothersYouAboutIt}</span> <span class="note">{copy.optional}</span>
       </label>
-      <textarea id="e-message" name="message" class="field__input field__input--area" rows="3" placeholder="It looks old, it's slow on phones, nobody calls…"></textarea>
+      <textarea id="e-message" name="message" class="field__input field__input--area" rows="3" placeholder={copy.itLooksOldItSSlowOn}></textarea>
     </div>
 
     <div class="checks" data-reveal="up">
       <label class="check">
         <input type="checkbox" id="e-terms" name="terms" value="accepted" required />
         <span class="check__box" aria-hidden="true"></span>
-        <span>I agree that my data is used only to reply to me, as described in the <a href="/privacy-policy/" class="link link--inline">privacy policy</a>. <span class="note">Required</span></span>
+        <span>{copy.iAgreeThatMyDataIsUsed} <a href={route("/privacy-policy/", lang)} class="link link--inline">{copy.privacyPolicy2}</a>. <span class="note">{copy.required}</span></span>
       </label>
-      <p class="field__error note" id="e-terms-error" data-error-for="e-terms" hidden>Please accept the privacy terms to send your request.</p>
+      <p class="field__error note" id="e-terms-error" data-error-for="e-terms" hidden>{copy.pleaseAcceptThePrivacyTermsToSend}</p>
     </div>
 
     <div class="estimate__submit" data-reveal="up">
-      <button type="submit" class="btn" data-estimate-send>Get my estimate <span class="arrow">→</span></button>
-      <p class="note">Written estimate within 3 working days</p>
+      <button type="submit" class="btn" data-estimate-send>{copy.getMyEstimate} <span class="arrow">→</span></button>
+      <p class="note">{copy.writtenEstimateWithin3WorkingDays}</p>
     </div>
     <p class="estimate__error" data-estimate-error hidden role="alert">
-      Something went wrong on the way. You can write to
-      <a href="mailto:me@piergorelli.com" class="link link--inline">me@piergorelli.com</a> with your site's address instead.
+      {copy.somethingWentWrongOnTheWayYou}
+      <a href="mailto:me@piergorelli.com" class="link link--inline">me@piergorelli.com</a> {copy.withYourSiteSAddressInstead}
     </p>
   </form>
 
   <div class="estimate__done" data-estimate-done hidden tabindex="-1">
-    <p class="note note--accent">200 OK · request received</p>
-    <p class="h2">Thanks. I'll take a look.</p>
+    <p class="note note--accent">{copy.n200OKRequestReceived}</p>
+    <p class="h2">{copy.thanksILlTakeALook}</p>
     <p class="lead estimate__done-body">
-      Your written estimate will reach <strong data-estimate-email>your inbox</strong> within 3 working days.
+      {copy.yourWrittenEstimateWillReach} <strong data-estimate-email>{copy.yourInbox}</strong> {copy.within3WorkingDays}
     </p>
   </div>
 </div>

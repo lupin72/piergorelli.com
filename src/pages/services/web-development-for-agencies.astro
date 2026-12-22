@@ -1,38 +1,44 @@
 ---
+import { route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import { CAL_URL } from "../../data/site";
 import Base from "../../layouts/Base.astro";
 import ServiceFigure from "../../components/rd/ServiceFigure.astro";
 import WorkVisual from "../../components/rd/WorkVisual.astro";
-import { getCollection } from "astro:content";
-import { postUrl, pillarOf } from "../../lib/blog";
-import { work } from "../../data/work";
+
+import { postKey, getPosts, topicUrl, postUrl, pillarOf } from "../../lib/blog";
+import { getWork } from "../../data/work";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+const work = getWork(lang);
 
 const SITE = "https://piergorelli.com";
 const PAGE = `${SITE}/services/web-development-for-agencies/`;
 const updated = new Date("2026-10-05");
 
 const pains = [
-  { pain: "The concept moved in the pitch deck. The built site doesn't.", fix: "I build the trickiest animation first, in the browser, and your designers sign it off before anything else." },
-  { pain: "The freelancer vanished two weeks before launch.", fix: "One senior developer, a staging link from day one, a written plan, and replies within 24 hours, Monday to Friday." },
-  { pain: "It looked great, then Lighthouse said 34.", fix: "On my usual stacks (WordPress with Sage and Astro) we aim for Lighthouse 95+. We agree that at kick-off and I measure it before launch. Every animation is tested for smoothness." },
-  { pain: "The client's editors broke the layout in a week.", fix: "I shape the CMS around how your client's editors actually work, add guardrails, and train them." },
+  { pain: copy.theConceptMovedInThePitchDeck, fix: copy.iBuildTheTrickiestAnimationFirstIn },
+  { pain: copy.theFreelancerVanishedTwoWeeksBeforeLaunch, fix: copy.oneSeniorDeveloperAStagingLinkFrom },
+  { pain: copy.itLookedGreatThenLighthouseSaid34, fix: copy.onMyUsualStacksWordPressWithSage },
+  { pain: copy.theClientSEditorsBrokeTheLayout, fix: copy.iShapeTheCMSAroundHowYour },
 ];
 
 const builds = [
-  { n: "01", title: "Campaign & launch sites", body: "Scroll stories, WebGL moments and page transitions for launches and events. Made to stand out, and to load fast on a train." },
-  { n: "02", title: "Corporate & brand sites", body: "Accessible, multilingual sites your client can run for years, built from components your designers will recognise." },
-  { n: "03", title: "Headless & classic CMS", body: "Astro with a headless CMS when speed and motion come first. WordPress or Drupal when the editors, plugins or multi-site setup need them." },
-  { n: "04", title: "Web apps & platforms", body: "Portals, configurators, bookings and member areas with Laravel and Filament, or Angular. Mobile apps with Ionic when one codebase is enough." },
-  { n: "05", title: "Takeovers & rescues", body: "Got a site nobody dares to touch? I start with a short audit, then fix it, upgrade it and keep it running." },
-  { n: "06", title: "Prototypes for pitches", body: "A clickable, animated prototype of the big idea, so your pitch shows the experience instead of a video of it." },
+  { n: "01", title: copy.campaignLaunchSites, body: copy.scrollStoriesWebGLMomentsAndPageTransitions },
+  { n: "02", title: copy.corporateBrandSites, body: copy.accessibleMultilingualSitesYourClientCanRun },
+  { n: "03", title: copy.headlessClassicCMS, body: copy.astroWithAHeadlessCMSWhenSpeed },
+  { n: "04", title: copy.webAppsPlatforms, body: copy.portalsConfiguratorsBookingsAndMemberAreasWith },
+  { n: "05", title: copy.takeoversRescues, body: copy.gotASiteNobodyDaresToTouch },
+  { n: "06", title: copy.prototypesForPitches, body: copy.aClickableAnimatedPrototypeOfTheBig },
 ];
 
 // Easing lab: CSS only. Curves drawn in a 200×200 box (y flipped), control points from each cubic-bezier.
 const eases = [
-  { id: "linear", name: "linear", use: "The fallback nobody chose", bezier: [0, 0, 1, 1] },
-  { id: "inout", name: "power4.inOut", use: "Page transitions", bezier: [0.76, 0, 0.24, 1] },
-  { id: "expo", name: "expo.out", use: "Headlines appearing", bezier: [0.16, 1, 0.3, 1] },
-  { id: "back", name: "back.out", use: "Buttons, small details", bezier: [0.34, 1.56, 0.64, 1] },
+  { id: "linear", name: "linear", use: copy.theFallbackNobodyChose, bezier: [0, 0, 1, 1] },
+  { id: "inout", name: "power4.inOut", use: copy.pageTransitions, bezier: [0.76, 0, 0.24, 1] },
+  { id: "expo", name: "expo.out", use: copy.headlinesAppearing, bezier: [0.16, 1, 0.3, 1] },
+  { id: "back", name: "back.out", use: copy.buttonsSmallDetails, bezier: [0.34, 1.56, 0.64, 1] },
 ].map((e) => {
   const [x1, y1, x2, y2] = e.bezier;
   const p = (v: number) => +(v * 200).toFixed(1);
@@ -45,35 +51,35 @@ const eases = [
 const defaultEase = "expo";
 
 const steps = [
-  { n: "01", when: "Before the build", title: "Design review", body: "Before writing any code, I go through the Figma files with your designers: what's hard to build, which animations need a prototype, and what the CMS has to handle." },
-  { n: "02", when: "First", title: "Motion prototype", body: "The boldest moments get built first as a working prototype, so everyone can see and feel them before we commit." },
-  { n: "03", when: "Build", title: "Build on staging", body: "Page by page, the site comes together on a private link that you and your client can check whenever you like." },
-  { n: "04", when: "Pre-launch", title: "QA", body: "Before launch, I test on real phones and browsers, with a keyboard and a screen reader, checking speed and reduced motion along the way. You get a written report of the results." },
-  { n: "05", when: "Launch", title: "Handover", body: "Go-live, clean code, setup notes and a CMS guide for your editors. I can look after the site afterwards, or your team can take it from there." },
+  { n: "01", when: copy.beforeTheBuild, title: copy.designReview, body: copy.beforeWritingAnyCodeIGoThrough },
+  { n: "02", when: copy.first, title: copy.motionPrototype, body: copy.theBoldestMomentsGetBuiltFirstAs },
+  { n: "03", when: copy.build, title: copy.buildOnStaging, body: copy.pageByPageTheSiteComesTogether },
+  { n: "04", when: copy.preLaunch, title: "QA", body: copy.beforeLaunchITestOnRealPhones },
+  { n: "05", when: copy.launch, title: copy.handover, body: copy.goLiveCleanCodeSetupNotesAnd },
 ];
 
 const stack = [
-  { k: "Front-end", v: ["Astro", "TypeScript", "Tailwind CSS", "Vanilla JS when it's enough"] },
-  { k: "Motion", v: ["GSAP", "ScrollTrigger", "Lenis", "Swiper", "WebGL", "View Transitions"] },
-  { k: "CMS", v: ["WordPress with Sage", "Headless WordPress", "WooCommerce", "Drupal"] },
-  { k: "Apps", v: ["Laravel", "Filament", "Angular", "Ionic"] },
-  { k: "Delivery", v: ["Git", "Netlify", "Figma Dev Mode", "Staging per branch"] },
+  { k: "Front-end", v: ["Astro", "TypeScript", copy.tailwindCSS, copy.vanillaJSWhenItSEnough] },
+  { k: copy.motion, v: ["GSAP", "ScrollTrigger", "Lenis", "Swiper", "WebGL", copy.viewTransitions] },
+  { k: "CMS", v: [copy.wordpressWithSage, copy.headlessWordPress, "WooCommerce", "Drupal"] },
+  { k: copy.apps, v: ["Laravel", "Filament", "Angular", "Ionic"] },
+  { k: copy.delivery, v: ["Git", "Netlify", copy.figmaDevMode, copy.stagingPerBranch] },
 ];
 
 const cases = ["piergorelli-com", "ceramics-wordpress", "migraine-psp"].map((slug) => work.find((w) => w.slug === slug)!);
 
-const all = await getCollection("blog");
+const all = await getPosts(lang);
 const reading = ["is-it-still-worth-developing-on-wordpress-in-2025", "10-tips-to-start-ui-design-with-focus"]
-  .map((id) => all.find((p) => p.id === id))
+  .map((id) => all.find((p) => postKey(p) === id))
   .filter((p) => p !== undefined);
 
 const faqs = [
-  { q: "Do you work white-label for agencies?", a: "When the project needs it, yes. I work under NDA, inside your tools and processes, and your client only ever deals with your agency. Code, documentation and handover can carry your brand." },
-  { q: "Can you build exactly what our designers drew?", a: "That's the whole point. I build from your Figma files and bring your designers into the review of every page. If something would hurt speed or accessibility, I flag it early and suggest an alternative that keeps the idea." },
-  { q: "Which animation tools do you use?", a: "GSAP with ScrollTrigger for most scroll and timeline work, native View Transitions between pages, and a touch of WebGL for backgrounds and hero moments. Every animation respects reduced-motion settings and has a static fallback." },
-  { q: "Astro, WordPress or Drupal?", a: "Astro, often with a headless CMS, for fast marketing sites with lots of motion. WordPress when your client's editors already know it or need its plugins. Drupal for complex, multi-site or enterprise setups. I'll recommend one on our first call and tell you why." },
-  { q: "How long does a project take?", a: "It depends on the scope, so I don't give a number before seeing the designs. Once I have the brief and the Figma files, you get a written quote and a schedule with milestones before any work starts." },
-  { q: "Do you maintain the sites after launch?", a: "If you'd like me to: updates, monitoring, small improvements and support for your team, either as a monthly block of days or billed as it comes up. If you'd rather take it in-house, the handover gives you everything you need." },
+  { q: copy.doYouWorkWhiteLabelForAgencies, a: copy.whenTheProjectNeedsItYesI3 },
+  { q: copy.canYouBuildExactlyWhatOurDesigners, a: copy.thatSTheWholePointIBuild },
+  { q: copy.whichAnimationToolsDoYouUse, a: copy.gsapWithScrollTriggerForMostScrollAnd },
+  { q: copy.astroWordPressOrDrupal, a: copy.astroOftenWithAHeadlessCMSFor },
+  { q: copy.howLongDoesAProjectTake, a: copy.itDependsOnTheScopeSoI },
+  { q: copy.doYouMaintainTheSitesAfterLaunch, a: copy.ifYouDLikeMeToUpdates },
 ];
 
 const schema = [
@@ -81,17 +87,17 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": `${PAGE}#service`,
-    name: "Web development for creative agencies",
-    serviceType: "Web development",
-    description: "Animated front-ends, headless and classic CMS builds and web apps for creative and digital agencies.",
+    name: copy.webDevelopmentForCreativeAgencies,
+    serviceType: copy.webDevelopment,
+    description: copy.animatedFrontEndsHeadlessAndClassicCMS,
     provider: { "@type": "Person", "@id": `${SITE}/#person`, name: "Pier Gorelli" },
-    audience: { "@type": "BusinessAudience", audienceType: "Creative and digital agencies" },
+    audience: { "@type": "BusinessAudience", audienceType: copy.creativeAndDigitalAgencies },
     areaServed: ["ES", "IT", "EU"],
     availableLanguage: ["en", "es", "it"],
     url: PAGE,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "What I build",
+      name: copy.whatIBuild,
       itemListElement: builds.map((b) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: b.title, description: b.body } })),
     },
   },
@@ -104,41 +110,41 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: "Services", item: `${SITE}/services/` },
-      { "@type": "ListItem", position: 3, name: "Web development for agencies", item: PAGE },
+      { "@type": "ListItem", position: 1, name: copy.home, item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: copy.services, item: `${SITE}/services/` },
+      { "@type": "ListItem", position: 3, name: copy.webDevelopmentForAgencies, item: PAGE },
     ],
   },
 ];
 ---
 
 <Base
-  title="Freelance Web Developer for Creative Agencies | Pier Gorelli"
-  description="Senior freelance web developer for creative agencies. Fast, accessible websites with motion, built with Astro, WordPress and Drupal. Based in Valencia."
+  title={copy.freelanceWebDeveloperForCreativeAgenciesPier}
+  description={copy.seniorFreelanceWebDeveloperForCreativeAgencies}
   motion="showcase"
   schema={schema}
 >
   <!-- ── Hero ─────────────────────────────────────────────── -->
   <section class="hero wrap" data-hero>
-    <nav class="note crumbs" aria-label="Breadcrumb">
-      <a href="/" class="link">Home</a> / <a href="/services/" class="link">Services</a> / <span class="note--ink">Web development</span>
+    <nav class="note crumbs" aria-label={copy.breadcrumb}>
+      <a href={route("/", lang)} class="link">{copy.home}</a> / <a href={route("/services/", lang)} class="link">{copy.services}</a> / <span class="note--ink">{copy.webDevelopment}</span>
     </nav>
-    <p class="note">[Services / 02.1]</p>
+    <p class="note">{copy.services021}</p>
     <h1 class="hero__title">
-      <span class="display hero__human" data-hero-human data-bp="h1.human">Built as drawn.</span>
-      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">Web development for creative agencies. Animated sites, built on Astro, WordPress or Drupal.</span>
+      <span class="display hero__human" data-hero-human data-bp="h1.human">{copy.builtAsDrawn}</span>
+      <span class="h2 hero__machine" data-hero-generate data-bp="h1.machine">{copy.webDevelopmentForCreativeAgenciesAnimatedSites}</span>
     </h1>
-    <p class="note" data-hero-fade><span class="note--accent">◆</span> machine · generated · <span data-gen-tokens>17</span> tokens · <span data-gen-ms>1480</span> ms</p>
+    <p class="note" data-hero-fade><span class="note--accent">◆</span> {copy.machineGenerated} <span data-gen-tokens>17</span> {copy.tokens} <span data-gen-ms>1480</span> ms</p>
 
     <div class="hero__foot" data-hero-fade>
       <p class="lead">
-        I help creative agencies turn designs into fast, cool and accessible websites.
+        {copy.iHelpCreativeAgenciesTurnDesignsInto}
       </p>
-      <dl class="spec" data-bp="dl.tolerances">
-        <div><dt class="note">Lighthouse</dt><dd>95+ target</dd></div>
-        <div><dt class="note">Motion</dt><dd>Tested for smoothness</dd></div>
-        <div><dt class="note">Access</dt><dd>WCAG 2.1 AA</dd></div>
-        <div><dt class="note">Handover</dt><dd>Code + CMS guide</dd></div>
+      <dl class="spec service-spec" data-bp="dl.tolerances">
+        <div><dt class="note">Lighthouse</dt><dd>{copy.n95Target}</dd></div>
+        <div><dt class="note">{copy.motion}</dt><dd>{copy.testedForSmoothness}</dd></div>
+        <div><dt class="note">{copy.access2}</dt><dd>{copy.wcag21AA}</dd></div>
+        <div><dt class="note">{copy.handover}</dt><dd>{copy.codeCMSGuide}</dd></div>
       </dl>
     </div>
   </section>
@@ -146,16 +152,16 @@ const schema = [
   <!-- ── 01 Problem ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[01] Where agency builds break</span>
-      <span class="note">Pain → fix</span>
+      <span class="note note--ink">{copy.n01WhereAgencyBuildsBreak}</span>
+      <span class="note">{copy.painFix}</span>
     </header>
-    <h2 class="h2 claim" data-reveal="lines">Your idea should survive the build.</h2>
+    <h2 class="h2 claim" data-reveal="lines">{copy.yourIdeaShouldSurviveTheBuild}</h2>
     <ol class="pains">
       {pains.map((p, i) => (
         <li class="pain grid-12" data-reveal="up">
           <span class="note pain__n">0{i + 1}</span>
           <p class="h3 pain__text">{p.pain}</p>
-          <p class="pain__fix"><span class="note note--accent">fix →</span> {p.fix}</p>
+          <p class="pain__fix"><span class="note note--accent">{copy.fix}</span> {p.fix}</p>
         </li>
       ))}
     </ol>
@@ -164,12 +170,12 @@ const schema = [
   <!-- ── 02 What I build ──────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[02] What I build for agencies</span>
-      <span class="note">{builds.length} types</span>
+      <span class="note note--ink">{copy.n02WhatIBuildForAgencies}</span>
+      <span class="note">{builds.length} {copy.types}</span>
     </header>
     <div class="builds grid-12">
       <div class="builds__figure">
-        <ServiceFigure kind="web" caption="fig. 01 · motion curve on a 12-column grid" />
+        <ServiceFigure kind="web" caption={copy.fig01MotionCurveOnA12} />
       </div>
       <ol class="builds__list">
         {builds.map((b) => (
@@ -186,19 +192,19 @@ const schema = [
   <!-- ── 03 Easing lab ────────────────────────────────────── -->
   <section class="section wrap" aria-labelledby="lab-title">
     <header class="section-head">
-      <span class="note note--ink">[03] How motion feels</span>
-      <span class="note">Try it</span>
+      <span class="note note--ink">{copy.n03HowMotionFeels}</span>
+      <span class="note">{copy.tryIt}</span>
     </header>
     <div class="lab-intro grid-12">
-      <h2 class="h2 lab-intro__title" id="lab-title" data-reveal="lines">Motion is designed, not guessed.</h2>
+      <h2 class="h2 lab-intro__title" id="lab-title" data-reveal="lines">{copy.motionIsDesignedNotGuessed}</h2>
       <p class="lead lab-intro__text" data-reveal="up">
-        The difference between “it moves” and “it feels right” is often just a curve and a duration. I define those with your designers, like colour and type, so every interaction feels part of the same system.
+        {copy.theDifferenceBetweenItMovesAndIt}
       </p>
     </div>
 
     <div class="lab" data-reveal="up">
       <fieldset class="lab__eases">
-        <legend class="note note--ink">Easing</legend>
+        <legend class="note note--ink">{copy.easing}</legend>
         {eases.map((e) => (
           <label class="lab__ease" data-cursor="select">
             <input type="radio" name="ease" value={e.id} id={`ease-${e.id}`} checked={e.id === defaultEase} />
@@ -209,7 +215,7 @@ const schema = [
       </fieldset>
 
       <div class="lab__stage">
-        <svg class="lab__graph" viewBox="-12 -48 224 270" role="img" aria-label="Easing curves: progress over time">
+        <svg class="lab__graph" viewBox="-12 -48 224 270" role="img" aria-label={copy.easingCurvesProgressOverTime}>
           <path class="lab__axis" d="M0 0 V200 H200" />
           <path class="lab__guide" d="M0 0 H200 M100 0 V200" />
           {eases.map((e) => <path class:list={["lab__curve", `lab__curve--${e.id}`]} d={e.d} />)}
@@ -224,7 +230,7 @@ const schema = [
           <div class="lab__ticks" aria-hidden="true">{Array.from({ length: 11 }, () => <span />)}</div>
           <label class="btn lab__play" data-cursor="play">
             <input type="checkbox" class="lab__toggle" />
-            <span class="lab__play-on">Play</span><span class="lab__play-off">Rewind</span>
+            <span class="lab__play-on">{copy.play}</span><span class="lab__play-off">{copy.rewind}</span>
             <span class="arrow" aria-hidden="true">→</span>
           </label>
         </div>
@@ -239,10 +245,10 @@ const schema = [
   <!-- ── 04 Process ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[04] How a build runs</span>
-      <span class="note">5 steps · written schedule</span>
+      <span class="note note--ink">{copy.n04HowABuildRuns}</span>
+      <span class="note">{copy.n5StepsWrittenSchedule}</span>
     </header>
-    <h2 class="h2 claim" data-reveal="lines">Watch the site take shape.</h2>
+    <h2 class="h2 claim" data-reveal="lines">{copy.watchTheSiteTakeShape}</h2>
     <div class="seq__line" data-draw></div>
     <ol class="process grid-12 seq">
       {steps.map((s) => (
@@ -259,8 +265,8 @@ const schema = [
   <!-- ── 05 Stack ─────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[05] Stack</span>
-      <span class="note">Picked for each project</span>
+      <span class="note note--ink">{copy.n05Stack}</span>
+      <span class="note">{copy.pickedForEachProject}</span>
     </header>
     <dl class="stack-table">
       {stack.map((s) => (
@@ -275,8 +281,8 @@ const schema = [
   <!-- ── 06 Proof ─────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[06] Proof</span>
-      <span class="note">Client work stays confidential</span>
+      <span class="note note--ink">{copy.n06Proof}</span>
+      <span class="note">{copy.clientWorkStaysConfidential}</span>
     </header>
     <div class="cases grid-12">
       {cases.map((w, i) => (
@@ -290,15 +296,15 @@ const schema = [
       ))}
     </div>
     <p class="self lead" data-reveal="up">
-      The first one is the site you're on right now, so feel free to look around.<span class="self__grid"> Press <kbd>⌥G</kbd> to see the grid.</span>
+      {copy.theFirstOneIsTheSiteYou}<span class="self__grid"> {copy.press} <kbd>⌥G</kbd> {copy.toSeeTheGrid}</span>
     </p>
   </section>
 
   <!-- ── 07 Reading ───────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[07] Read before you call</span>
-      <a href="/blog/topic/dev/" class="note link">All dev posts →</a>
+      <span class="note note--ink">{copy.n07ReadBeforeYouCall}</span>
+      <a href={topicUrl("dev", lang)} class="note link">{copy.allDevPosts}</a>
     </header>
     <ul class="posts">
       {reading.map((p) => (
@@ -316,8 +322,8 @@ const schema = [
   <!-- ── 08 FAQ ───────────────────────────────────────────── -->
   <section class="section wrap">
     <header class="section-head">
-      <span class="note note--ink">[08] FAQ</span>
-      <span class="note">Updated · <time datetime={updated.toISOString().slice(0, 10)}>05 Oct 2026</time></span>
+      <span class="note note--ink">{copy.n08FAQ}</span>
+      <span class="note">{copy.updated} <time datetime={updated.toISOString().slice(0, 10)}>{copy.n05Oct2026}</time></span>
     </header>
     <div class="faqs">
       {faqs.map((f) => (
@@ -332,13 +338,13 @@ const schema = [
   <!-- ── 09 CTA ───────────────────────────────────────────── -->
   <section class="section wrap cta">
     <header class="section-head">
-      <span class="note note--ink">[09] Next</span>
-      <span class="note">30 minutes</span>
+      <span class="note note--ink">{copy.n09Next}</span>
+      <span class="note">{copy.n30Minutes}</span>
     </header>
-    <h2 class="display cta__title" data-reveal="lines">Send me the Figma.</h2>
+    <h2 class="display cta__title" data-reveal="lines">{copy.sendMeTheFigma}</h2>
     <div class="cta__actions" data-reveal="up">
-      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">Book a 30-min call <span class="arrow">↗</span></a>
-      <a href="/services/" class="btn btn--ghost">All services</a>
+      <a href={CAL_URL} class="btn" target="_blank" rel="noopener">{copy.bookA30MinCall} <span class="arrow">↗</span></a>
+      <a href={route("/services/", lang)} class="btn btn--ghost">{copy.allServices2}</a>
     </div>
   </section>
 </Base>
@@ -369,8 +375,6 @@ const schema = [
     border-top: 1px solid var(--line);
   }
   .hero__foot .lead { max-width: 40ch; color: var(--muted); }
-  .spec { display: grid; grid-template-columns: repeat(2, minmax(9rem, 1fr)); min-width: min(100%, 22rem); border-top: 1px solid var(--line); }
-  .spec div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
   .spec div:nth-child(odd) { padding-right: 1rem; box-shadow: inset -1px 0 var(--line); }
   .spec div:nth-child(even) { padding-left: 1rem; }
 

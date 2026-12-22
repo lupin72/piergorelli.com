@@ -1,0 +1,7 @@
+---
+import Page from "../../blog/[slug].astro";
+import { articlePaths } from "../../../lib/blog";
+
+export const getStaticPaths = () => articlePaths("es");
+---
+<Page {...Astro.props} />

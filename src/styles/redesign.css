@@ -615,3 +615,20 @@ html[data-hover-off] .cursor__label { visibility: hidden; }
   font-size: 0.65rem;
 }
 
+
+/* Service specifications must fit translated labels in both columns. */
+.hero .service-spec {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: min(100%, 22rem);
+  border-top: 1px solid var(--line);
+}
+.hero .service-spec > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding-block: .7rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}

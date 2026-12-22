@@ -1,4 +1,6 @@
 ---
+import { languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 /**
  * Home [02] Work: every project told as a drawing that becomes the working piece.
  * Three layers per drawing, driven by scroll in scripts/rd/work-stage.ts:
@@ -14,6 +16,9 @@ import type { Work } from "../../data/work";
 import { kPath, contours } from "../../lib/work-stage";
 // Traced from the live hero by tools/work/coachmaitefinch.mjs: 1 stage unit = 2 CSS px of the 1600×1000 screenshot.
 import maite from "../../data/work-stage/coachmaitefinch.json";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 interface Props { items: Work[] }
 const { items } = Astro.props;
@@ -32,9 +37,9 @@ const slides = [
 
 // Image SEO: generic product shots; the names show the formula (keyword niche + product + view), not a client.
 const shots = [
-  { bg: "#d9d4c7", obj: "#2b2b28", view: "front", alt: ["Product from the front,", "on a light backdrop"] },
-  { bg: "#2f4a57", obj: "#e7e2d6", view: "detail", alt: ["Close-up of the finish,", "as the page describes it"] },
-  { bg: "#b6c2a5", obj: "#6b3f2c", view: "in-use", alt: ["The product in use,", "in its real context"] },
+  { bg: "#d9d4c7", obj: "#2b2b28", view: "front", alt: [copy.productFromTheFront, copy.onALightBackdrop] },
+  { bg: "#2f4a57", obj: "#e7e2d6", view: "detail", alt: [copy.closeUpOfTheFinish, copy.asThePageDescribesIt] },
+  { bg: "#b6c2a5", obj: "#6b3f2c", view: "in-use", alt: [copy.theProductInUse, copy.inItsRealContext] },
 ];
 const cam = (i: number) => `IMG_04${12 + i}.jpg`;
 const seoName = (view: string) => `niche-keyword-product-${view}.jpg`;
@@ -49,10 +54,10 @@ const mfScribble = (() => {
 })();
 const mfSeal = { cx: maite.seal.box.x + maite.seal.box.w / 2, cy: maite.seal.box.y + maite.seal.box.h / 2, r: (78 * maite.seal.box.w) / 200 };
 const mfLines = [
-  { y: maite.baselines[0].y, label: "Instrument Sans · 133 px" },
-  { y: maite.baselines[1].y, label: "indent 161 · Serif Italic 143" },
-  { y: maite.baselines[2].y, label: "indent 54" },
-  { y: maite.baselines[3].y, label: "indent 296" },
+  { y: maite.baselines[0].y, label: copy.instrumentSans133Px },
+  { y: maite.baselines[1].y, label: copy.indent161SerifItalic143 },
+  { y: maite.baselines[2].y, label: copy.indent54 },
+  { y: maite.baselines[3].y, label: copy.indent296 },
 ];
 
 const hills = contours();
@@ -65,7 +70,7 @@ const lighthouse = [98, 100, 100, 100];
   </div>
   <div class="ws__stages note" aria-hidden="true">
     <ol>
-      {["Plot", "Build", "Live"].map((s, i) => (
+      {[copy.plot, copy.build, copy.live].map((s, i) => (
         <li data-ws-stage><span>0{i + 1}</span><b>{s}</b><i data-ws-bar></i></li>
       ))}
     </ol>
@@ -83,10 +88,10 @@ const lighthouse = [98, 100, 100, 100];
         <p class="ws__client note">{w.client}</p>
         <p class="ws__summary">{w.summary}</p>
         <div class="ws__actions">
-          {w.slug === "retail-k" && <button type="button" class="btn btn--ghost" data-ws-try hidden>Next slide <span class="arrow" aria-hidden="true">→</span></button>}
-          {w.slug === "seo-images" && <button type="button" class="btn btn--ghost" data-ws-try hidden>Rename another <span aria-hidden="true">↻</span></button>}
-          {w.href && <a href={w.href} class="btn">Read the case study <span class="arrow" aria-hidden="true">→</span></a>}
-          {w.url && <a href={w.url} target="_blank" rel="noopener" class="btn">Visit the site <span class="arrow" aria-hidden="true">↗</span></a>}
+          {w.slug === "retail-k" && <button type="button" class="btn btn--ghost" data-ws-try hidden>{copy.nextSlide} <span class="arrow" aria-hidden="true">→</span></button>}
+          {w.slug === "seo-images" && <button type="button" class="btn btn--ghost" data-ws-try hidden>{copy.renameAnother} <span aria-hidden="true">↻</span></button>}
+          {w.href && <a href={w.href} class="btn">{copy.readTheCaseStudy} <span class="arrow" aria-hidden="true">→</span></a>}
+          {w.url && <a href={w.url} target="_blank" rel="noopener" class="btn">{copy.visitTheSite} <span class="arrow" aria-hidden="true">↗</span></a>}
         </div>
       </div>
 
@@ -112,7 +117,7 @@ const lighthouse = [98, 100, 100, 100];
                 <rect x={maite.book.box.x} y={maite.book.box.y} width={maite.book.box.w} height={maite.book.box.h} rx={maite.book.box.h / 2} class="wire" pathLength="1" data-p-draw />
                 <rect x={maite.cta.box.x} y={maite.cta.box.y} width={maite.cta.box.w} height={maite.cta.box.h} rx={maite.cta.box.h / 2} class="wire" pathLength="1" data-p-draw />
                 {maite.lead.map((l) => <rect x={l.x} y={l.y + 3} width={l.w} height="6" rx="3" class="bar" data-p-in />)}
-                <text x="64" y="58" class="lbl lbl--a" data-p-in>hero · 1600×1000</text>
+                <text x="64" y="58" class="lbl lbl--a" data-p-in>{copy.hero16001000}</text>
                 {mfLines.map((l) => <text x="520" y={l.y - 5} class="lbl lbl--a" data-p-in>{l.label}</text>)}
               </g>
               <g class="build">
@@ -157,9 +162,9 @@ const lighthouse = [98, 100, 100, 100];
                 <path d="M60 470L480 50M290 20L760 490" class="guide" data-p-in />
                 <path d={kPath(300, 70, 240)} class="ghost" stroke-width="38.4" data-p-in />
                 <path d={kPath(300, 70, 240)} class="wire" pathLength="1" data-p-draw />
-                <text x="300" y="56" class="lbl lbl--a" data-p-in>K · construction</text>
+                <text x="300" y="56" class="lbl lbl--a" data-p-in>{copy.kConstruction}</text>
                 <text x="520" y="120" class="lbl lbl--a" data-p-in>45°</text>
-                <text x="300" y="352" class="lbl lbl--a" data-p-in>stem = 1u</text>
+                <text x="300" y="352" class="lbl lbl--a" data-p-in>{copy.stem1u}</text>
                 {frames.map(({ x, w: fw, pct }) => (
                   <>
                     <rect x={x} y="390" width={fw} height="70" class="wire" pathLength="1" data-p-draw />
@@ -167,7 +172,7 @@ const lighthouse = [98, 100, 100, 100];
                     <text x={x} y="380" class="lbl" data-p-in data-b-dim>w {pct}%</text>
                   </>
                 ))}
-                <text x="40" y="486" class="lbl lbl--a" data-p-in data-b-dim>last 1/12 = colour of the next slide</text>
+                <text x="40" y="486" class="lbl lbl--a" data-p-in data-b-dim>{copy.last112ColourOfTheNext}</text>
               </g>
               <g class="build">
                 <clipPath id="ws-kclip"><rect x="300" y="70" width="187.2" height="240" data-b-clip /></clipPath>
@@ -227,9 +232,9 @@ const lighthouse = [98, 100, 100, 100];
                   </>
                 ))}
                 <path d="M40 340H760" class="wire" pathLength="1" data-p-draw />
-                <text x="40" y="380" class="lbl lbl--a" data-p-in>search console · keyword niche · page context</text>
-                <text x="40" y="408" class="lbl lbl--a" data-p-in>→ file name · alt · caption</text>
-                <text x="40" y="460" class="lbl lbl--a" data-p-in>$ claude › seo-images</text>
+                <text x="40" y="380" class="lbl lbl--a" data-p-in>{copy.searchConsoleKeywordNichePageContext}</text>
+                <text x="40" y="408" class="lbl lbl--a" data-p-in>{copy.fileNameAltCaption}</text>
+                <text x="40" y="460" class="lbl lbl--a" data-p-in>{copy.claudeSeoImages}</text>
               </g>
               <g class="build">
                 {shots.map((s, i) => (
@@ -238,7 +243,7 @@ const lighthouse = [98, 100, 100, 100];
                     <path d={`M${40 + i * 245} 244H${148 + i * 245}`} class="strike" data-b-wipe />
                     <text x={40 + i * 245} y="268" class="lbl lbl--ink lbl--sm" data-b-type={seoName(s.view)}></text>
                     <rect x={40 + i * 245} y="290" width="200" height="6" rx="3" class="acc" data-b-wipe />
-                    <text x={40 + i * 245} y="318" class="lbl" data-b-in>alt ✓ · caption ✓</text>
+                    <text x={40 + i * 245} y="318" class="lbl" data-b-in>{copy.altCaption}</text>
                   </>
                 ))}
               </g>
@@ -248,19 +253,19 @@ const lighthouse = [98, 100, 100, 100];
                   <rect width="800" height="500" class="paper" />
                   <Fragment set:html={grid("wsg-seo-live")} />
                   <use href="#ws-shot-0" x="40" y="50" width="330" height="400" data-ws-photo />
-                  <text x="410" y="70" class="lbl">file name</text>
+                  <text x="410" y="70" class="lbl">{copy.fileName}</text>
                   <text x="410" y="96" class="lbl lbl--ink lbl--lg" data-ws-f="name">{seoName(shots[0].view)}</text>
                   <text x="410" y="140" class="lbl">alt</text>
                   <text x="410" y="166" class="txt" data-ws-f="alt0">{shots[0].alt[0]}</text>
                   <text x="410" y="190" class="txt" data-ws-f="alt1">{shots[0].alt[1]}</text>
-                  <text x="410" y="234" class="lbl">caption</text>
-                  <text x="410" y="260" class="txt txt--muted">Written from the page context.</text>
-                  <text x="410" y="304" class="lbl">from</text>
+                  <text x="410" y="234" class="lbl">{copy.caption}</text>
+                  <text x="410" y="260" class="txt txt--muted">{copy.writtenFromThePageContext}</text>
+                  <text x="410" y="304" class="lbl">{copy.from2}</text>
                   <rect x="410" y="316" width="220" height="30" rx="15" class="acc" />
                   <text x="520" y="336" text-anchor="middle" class="lbl lbl--on-acc" data-ws-f="was">{cam(0)}</text>
                   <path d="M410 384H760" class="wire" />
-                  <text x="410" y="414" class="lbl lbl--a">$ claude › seo-images ✓ · human review ✓</text>
-                  <text x="410" y="440" class="lbl">hundreds of images a day</text>
+                  <text x="410" y="414" class="lbl lbl--a">{copy.claudeSeoImagesHumanReview}</text>
+                  <text x="410" y="440" class="lbl">{copy.hundredsOfImagesADay}</text>
                 </g>
                 <path d="M0 0V500" class="scan" data-live-scan />
               </g>
@@ -272,21 +277,21 @@ const lighthouse = [98, 100, 100, 100];
               <g class="plot">
                 <path d="M230 0V500M570 0V500M0 130H800M0 330H800" class="guide" data-p-in data-b-dim />
                 <rect x="230" y="130" width="340" height="200" class="wire" pathLength="1" data-p-draw data-b-dim />
-                <text x="230" y="118" class="lbl lbl--a" data-p-in data-b-dim>PG · 68×40</text>
-                <text x="570" y="354" text-anchor="end" class="lbl lbl--a" data-p-in data-b-dim>rev. 2026</text>
+                <text x="230" y="118" class="lbl lbl--a" data-p-in data-b-dim>{copy.pg6840}</text>
+                <text x="570" y="354" text-anchor="end" class="lbl lbl--a" data-p-in data-b-dim>{copy.rev2026}</text>
               </g>
               <g class="build">
                 <rect x="30" y="30" width="740" height="440" class="wire" pathLength="1" data-b-draw />
-                <text x="30" y="22" class="lbl lbl--a" data-b-in>viewport · 1440×900</text>
+                <text x="30" y="22" class="lbl lbl--a" data-b-in>{copy.viewport1440900}</text>
                 <path d="M30 80H770" class="wire" pathLength="1" data-b-draw />
                 {[0, 1, 2, 3].map((i) => <rect x={300 + i * 80} y="48" width="56" height="14" class="guide" data-b-in />)}
                 {/* Same position and size as the live title, so the live wipe does not move it. */}
                 <rect x="40" y="113" width="460" height="128" class="guide" data-b-in />
-                <text x="40" y="105" class="lbl lbl--a" data-b-in>h1.human · 720×196</text>
-                <text x="40" y="215" class="hed hed--lg hed--outline" data-b-in>I do dev.</text>
+                <text x="40" y="105" class="lbl lbl--a" data-b-in>{copy.h1Human720196}</text>
+                <text x="40" y="215" class="hed hed--lg hed--outline" data-b-in>{copy.iDoDev}</text>
                 <clipPath id="ws-h1clip"><rect x="20" y="100" width="500" height="145" data-b-clip /></clipPath>
                 {/* Clip on a group: WebKit ignores clip-path set directly on <text>. */}
-                <g clip-path="url(#ws-h1clip)"><text x="40" y="215" class="hed hed--lg">I do dev.</text></g>
+                <g clip-path="url(#ws-h1clip)"><text x="40" y="215" class="hed hed--lg">{copy.iDoDev}</text></g>
                 {hills.map((d, i) => <path d={d} class={i === 4 ? "hill hill--a" : "hill"} data-b-in />)}
                 <rect x="42" y="255" width="300" height="10" rx="5" class="bar" data-b-wipe />
                 <rect x="42" y="287" width="220" height="10" rx="5" class="bar" data-b-wipe />
@@ -296,13 +301,13 @@ const lighthouse = [98, 100, 100, 100];
                 <g clip-path="url(#ws-live-pg)">
                   <rect width="800" height="500" class="paper" />
                   {hills.map((d, i) => <path d={d} class={i === 4 ? "hill hill--a hill--live" : "hill hill--live"} data-ws-hill />)}
-                  {["Work", "Services", "About", "Blog"].map((t, i) => <text x={300 + i * 80} y="61" class="txt txt--sm">{t}</text>)}
+                  {[copy.work, copy.services, copy.about, "Blog"].map((t, i) => <text x={300 + i * 80} y="61" class="txt txt--sm">{t}</text>)}
                   <rect x="660" y="40" width="100" height="32" rx="16" class="ink-fill" />
-                  <text x="710" y="61" text-anchor="middle" class="txt txt--sm txt--inv">Let's talk</text>
-                  <text x="40" y="215" class="hed hed--lg">I do dev.</text>
-                  <text x="42" y="264" class="txt txt--lead">Web &amp; AI development for creative agencies,</text>
-                  <text x="42" y="296" class="txt txt--lead">when the idea is hard to build.</text>
-                  <text x="40" y="468" class="lbl">Lighthouse mobile · home</text>
+                  <text x="710" y="61" text-anchor="middle" class="txt txt--sm txt--inv">{copy.letSTalk2}</text>
+                  <text x="40" y="215" class="hed hed--lg">{copy.iDoDev}</text>
+                  <text x="42" y="264" class="txt txt--lead">{copy.webAIDevelopmentForCreativeAgencies}</text>
+                  <text x="42" y="296" class="txt txt--lead">{copy.whenTheIdeaIsHardToBuild}</text>
+                  <text x="40" y="468" class="lbl">{copy.lighthouseMobileHome}</text>
                   {lighthouse.map((v, i) => (
                     <g transform={`translate(${250 + i * 44} 446)`}>
                       <circle cx="16" cy="16" r="15" class="score" />

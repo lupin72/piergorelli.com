@@ -1,32 +1,37 @@
 ---
+import { route, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 import { CAL_URL } from "../../data/site";
 import AwwwardsBadge from "./AwwwardsBadge.astro";
 
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
 const year = new Date().getFullYear();
-const stamp = [["Cookies", 0], ["Banners", 0], ["Ads", 0]] as const;
+const stamp = [["Cookies", 0], [copy.banners, 0], [copy.ads, 0]] as const;
 const cols = [
   {
-    title: "Site",
+    title: copy.site,
     links: [
-      { href: "/#work", label: "Work" },
-      { href: "/services/", label: "Services" },
-      { href: "/about/", label: "About" },
-      { href: "/blog/", label: "Blog" },
+      { href: route("/", lang) + "#work", label: copy.work },
+      { href: route("/services/", lang), label: copy.services },
+      { href: route("/about/", lang), label: copy.about },
+      { href: route("/blog/", lang), label: "Blog" },
     ],
   },
   {
-    title: "Elsewhere",
+    title: copy.elsewhere,
     links: [
       { href: "https://www.linkedin.com/in/piergorelli/", label: "LinkedIn" },
       { href: "https://github.com/lupin72", label: "GitHub" },
-      { href: "/rss.xml", label: "RSS" },
+      { href: (lang === "es" ? "/es/rss.xml" : "/rss.xml"), label: "RSS" },
     ],
   },
   {
-    title: "Contact",
+    title: copy.contact,
     links: [
-      { href: "/contact/", label: "Send a brief" },
-      { href: CAL_URL, label: "Book a call" },
+      { href: route("/contact/", lang), label: copy.sendABrief },
+      { href: CAL_URL, label: copy.bookACall },
     ],
   },
 ];
@@ -34,7 +39,7 @@ const cols = [
 
 <footer class="site-footer wrap">
   <div class="grid-12 footer-top">
-    <p class="footer-claim h3">Got a brief that needs to move? <a href="/contact/" class="link link--inline accent">Let's talk.</a></p>
+    <p class="footer-claim h3">{copy.gotABriefThatNeedsToMove} <a href={route("/contact/", lang)} class="link link--inline accent">{copy.letSTalk}</a></p>
     {cols.map((col) => (
       <div class="footer-col">
         <p class="note">{col.title}</p>
@@ -52,7 +57,7 @@ const cols = [
   </div>
 
   <div class="footer-sign">
-    <p class="footer-mark" aria-hidden="true">I do dev.</p>
+    <p class="footer-mark" aria-hidden="true">{copy.iDoDev}</p>
 
     <!-- Drawing title block: the "no cookie banner" statement. Keep in sync with /cookie-policy/. -->
     <div class="tb note">
@@ -65,19 +70,19 @@ const cols = [
         ))}
       </dl>
       <p class="tb__cap">
-        <span>Privacy spec · rev. {year}</span>
-        <a href="/cookie-policy/" class="tb__link">Read<span class="sr-only"> the cookie policy</span> →</a>
+        <span>{copy.privacySpecRev} {year}</span>
+        <a href={route("/cookie-policy/", lang)} class="tb__link">{copy.read}<span class="sr-only"> {copy.theCookiePolicy}</span> →</a>
       </p>
     </div>
   </div>
 
   <div class="footer-bottom note">
-    <p class="copy"><span>© {year} Pier Gorelli</span><span>Designed and built in Valencia</span></p>
-    <span class="hint">Press <kbd>⌥G</kbd> for the grid · <kbd>⌘K</kbd> for everything else</span>
+    <p class="copy"><span>© {year} Pier Gorelli</span><span>{copy.designedAndBuiltInValencia}</span></p>
+    <span class="hint">{copy.press} <kbd>⌥G</kbd> {copy.forTheGrid} <kbd>⌘K</kbd> {copy.forEverythingElse}</span>
     <nav class="legal-links" aria-label="Legal">
-      <a href="/privacy-policy/" class="link">Privacy</a>
-      <a href="/cookie-policy/" class="link">Cookies</a>
-      <a href="/accessibility/" class="link">Accessibility</a>
+      <a href={route("/privacy-policy/", lang)} class="link">{copy.privacy}</a>
+      <a href={route("/cookie-policy/", lang)} class="link">Cookies</a>
+      <a href={route("/accessibility/", lang)} class="link">{copy.accessibility}</a>
     </nav>
   </div>
 

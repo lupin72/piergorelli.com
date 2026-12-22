@@ -1,3 +1,4 @@
+import { locales, type Language } from "../i18n/routes";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 export type Post = CollectionEntry<"blog">;
@@ -20,8 +21,8 @@ const PILLAR_BY_ID: Record<string, keyof typeof PILLARS> = {
 
 export type PillarKey = keyof typeof PILLARS;
 
-export const pillarKeyOf = (post: Post): PillarKey => PILLAR_BY_ID[post.id] ?? "dev";
-export const pillarOf = (post: Post) => PILLARS[pillarKeyOf(post)];
+export const pillarKeyOf = (post: Post): PillarKey => PILLAR_BY_ID[postKey(post)] ?? "dev";
+export const pillarOf = (post: Post) => labels(postLanguage(post))[pillarKeyOf(post)];
 
 /** Copy for the blog index and the /blog/topic/[slug]/ pages. `tag`: outside the four pillars (plan §3.5). */
 export const PILLAR_INFO: Record<PillarKey, {
@@ -70,17 +71,96 @@ export const PILLAR_INFO: Record<PillarKey, {
   },
 };
 
-export const topicUrl = (key: PillarKey) => `/blog/topic/${PILLAR_INFO[key].slug}/`;
+const spanish: typeof PILLAR_INFO = {
+  dev: {
+    slug: "desarrollo",
+    tagline: "Front-end, CMS y rendimiento a pie de obra.",
+    body: "Astro, GSAP, WordPress y Drupal, presupuestos de rendimiento y accesibilidad. Qué funciona al llevar a producción el diseño de una agencia, con algún experimento de laboratorio en casa.",
+    seoTitle: "Desarrollo web, Astro, GSAP y CMS | Pier Gorelli",
+    seoDescription: "Notas prácticas sobre desarrollo web para agencias, animación con GSAP, WordPress, Drupal, rendimiento y accesibilidad.",
+  },
+  ai: {
+    slug: "ia-en-la-practica",
+    tagline: "Modelos de lenguaje, agentes y automatizaciones en producción.",
+    body: "Cómo integro modelos de lenguaje en webs y productos. RAG con contenido existente, agentes, flujos de n8n, costes reales, errores y las herramientas de IA que uso a diario.",
+    seoTitle: "IA en la práctica, agentes y n8n | Pier Gorelli",
+    seoDescription: "Experiencias con modelos de lenguaje, RAG, agentes y automatizaciones con n8n en proyectos de clientes.",
+  },
+  agencies: {
+    slug: "ia-para-agencias",
+    tagline: "Qué cambia con la IA en una agencia creativa, sin tecnicismos.",
+    body: "Casos prácticos para quienes dirigen agencias y equipos de producción. Qué automatizar, qué dejar en manos del equipo y cómo definir una función con IA.",
+    seoTitle: "IA para agencias creativas | Pier Gorelli",
+    seoDescription: "Casos de uso, flujos de trabajo y consejos para adoptar la IA en agencias creativas.",
+  },
+  reviews: {
+    slug: "resenas",
+    tagline: "Libros y herramientas que merecen tu tiempo.",
+    body: "Reseñas breves y sinceras de libros y herramientas que influyen en mi trabajo, desde sistemas de diseño hasta ingeniería de IA y trabajo por cuenta propia.",
+    seoTitle: "Reseñas de libros y herramientas | Pier Gorelli",
+    seoDescription: "Libros y herramientas para desarrolladores y profesionales freelance, sobre diseño, ingeniería de IA y productividad.",
+  },
+  freelance: {
+    slug: "freelance",
+    tagline: "Trabajo en remoto contado por alguien que lleva años haciéndolo.",
+    body: "Cómo sobrevivir y disfrutar del trabajo freelance en remoto sin perder la cabeza. Clientes, tiempo y herramientas.",
+    seoTitle: "Trabajo freelance y en remoto | Pier Gorelli",
+    seoDescription: "Experiencias de un freelance desde 2012 sobre clientes, gestión del tiempo y bienestar en el trabajo en remoto.",
+    tag: true,
+  },
+};
 
-export async function getPosts() {
-  const posts = await getCollection("blog");
+export const labels = (lang: Language) => lang === "en" ? PILLARS : {
+  dev: "Desarrollo", ai: "IA en la práctica", agencies: "IA para agencias", reviews: "Reseñas", freelance: "Freelance",
+};
+export const topicsFor = (lang: Language) => lang === "en" ? PILLAR_INFO : spanish;
+export const topicUrl = (key: PillarKey, lang: Language) =>
+  lang === "en" ? `/blog/topic/${PILLAR_INFO[key].slug}/` : `/es/blog/tema/${spanish[key].slug}/`;
+
+export const postLanguage = (post: Post): Language => post.id.startsWith("es/") ? "es" : "en";
+export const postSlug = (post: Post) => post.id.split("/")[1];
+export const postKey = (post: Post) => post.data.translationKey ?? postSlug(post);
+export const postUrl = (post: Post) => `${postLanguage(post) === "es" ? "/es" : ""}/blog/${postSlug(post)}/`;
+
+export async function getPosts(lang: Language) {
+  const posts = await getCollection("blog", (post) => postLanguage(post) === lang);
+  if (new Set(posts.map(postKey)).size !== posts.length) throw new Error(`Duplicate translationKey in ${lang}`);
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
-export const postUrl = (post: Post) => `/blog/${post.id}/`;
+export async function articlePaths(lang: Language) {
+  const posts = await getPosts(lang);
+  return posts.map((post, i) => ({
+    params: { slug: postSlug(post) },
+    props: { post, next: posts[i + 1] ?? posts[0] },
+  }));
+}
+
+export async function topicPaths(lang: Language) {
+  const posts = await getPosts(lang);
+  return Array.from(new Set(posts.map(pillarKeyOf)), (key) => ({
+    params: { pillar: topicsFor(lang)[key].slug },
+    props: { key, posts },
+  }));
+}
+
+export async function blogPair(path: string) {
+  const posts = await getCollection("blog");
+  const current = posts.find((p) => postUrl(p) === path);
+  const links: Partial<Record<Language, string>> = {};
+  if (current) {
+    for (const p of posts) if (postKey(p) === postKey(current)) links[postLanguage(p)] = postUrl(p);
+  } else {
+    for (const key of Object.keys(PILLARS) as PillarKey[]) {
+      if (topicUrl(key, "en") !== path && topicUrl(key, "es") !== path) continue;
+      for (const p of posts) if (pillarKeyOf(p) === key) links[postLanguage(p)] = topicUrl(key, postLanguage(p));
+    }
+  }
+  return links;
+}
 
 export const wordCount = (post: Post) => (post.body ?? "").trim().split(/\s+/).length;
 export const readingMinutes = (post: Post) => Math.max(1, Math.ceil(wordCount(post) / 220));
 
-export const formatDate = (d: Date) =>
-  d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "2-digit" });
+export const formatDate = (d: Date, lang: Language) =>
+  d.toLocaleDateString(locales[lang], { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });

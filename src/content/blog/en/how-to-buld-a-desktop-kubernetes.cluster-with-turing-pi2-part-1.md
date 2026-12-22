@@ -3,7 +3,7 @@ title: 'How to Build a Desktop Kubernetes Cluster with Turing Pi 2 - part 1'
 pubDate: 2025-04-15
 description: "Learn how to assemble a compact, low-power Kubernetes cluster at home using Turing Pi 2 and Raspberry Pi CM4. Detailed, practical and fun!"
 author: 'Pier Gorelli'
-cover: "./images/turing-pi2.jpg"
+cover: "../images/turing-pi2.jpg"
 alt: 'Turing PI2 Mini ITS - Part 1'
 tags: ["devops", "diy", ""]
 ---
@@ -48,7 +48,7 @@ To make the process easier, I recommend using a magnetic screwdriver, especially
 
 The Flex ATX fits perfectly, and the orientation aligns well with the pre-installed cabling, simplifying the connection process.
 
-![FSP Flexguru 300W power supply mounted at the top of the case, above the empty board tray](./images/power-supply.jpg)
+![FSP Flexguru 300W power supply mounted at the top of the case, above the empty board tray](../images/power-supply.jpg)
 *Flexguru Flex ATX*
 
 ### Turing Pi 2 Board
@@ -61,7 +61,7 @@ Then I plugged in the 24-pin ATX power connector. The Flexguru cable is a 20+4 p
 The final and most delicate step was wiring the **power button and LED** to the board.  
 Locate the **Front I/O pins**: 10 in total, arranged in two rows.
 
-![Diagram of the Turing Pi 2 front I/O header: two rows of five pins, P-LED, RESET and their GND on the left, S-LED, POWER and their GND on the right](./images/front-io.png)
+![Diagram of the Turing Pi 2 front I/O header: two rows of five pins, P-LED, RESET and their GND on the left, S-LED, POWER and their GND on the right](../images/front-io.png)
 *Front I/O pins*
 
 - Outer row (closest to the board edge):
@@ -95,7 +95,7 @@ Before inserting the CM4 modules, I attached **passive heatsinks** to each board
 
 ⚠️ **Important**: the standoffs must be mounted on top of the CM4s, not underneath as some guides suggest, or the module won’t fit into the adapter.
 
-![Heatsink](./images/heatsink.jpg)
+![Heatsink](../images/heatsink.jpg)
 *Geekworm mounted on CM4*
 
 To insert the CM4s:
@@ -109,7 +109,7 @@ To insert the CM4s:
 
 I installed a 120mm fan on the side of the case, facing the CM4 modules.
 
-![Fan](./images/fan.jpg)
+![Fan](../images/fan.jpg)
 *Noctua fan 120mm*
 
 The case already has four pre-drilled holes and includes screws.  
@@ -142,7 +142,7 @@ In that case, just add the IP to your `/etc/hosts` file like so:
 
 Upon logging into the BMC, I noticed it was running an early firmware version, with limited features, and **no root SSH access**.
 
-![Old firmware](./images/old-firmware.png)
+![Old firmware](../images/old-firmware.png)
 *Old firmware (1.x)*
 
 I upgraded from version 1.x to 2.x as follows:
@@ -151,7 +151,7 @@ I upgraded from version 1.x to 2.x as follows:
 - Flashed it to a 32GB microSD with [balenaEtcher](https://etcher.tortulandia.com/)
 - Powered off the Turing Pi 2, inserted the microSD, powered it back on
 - Waited for all 4 Ethernet LEDs to blink
-  ![Ethernet led blinking](./images/ethernet-blink.jpg)
+  ![Ethernet led blinking](../images/ethernet-blink.jpg)
 - Pressed the power button **3 times** quickly to confirm the upgrade
 - When the LEDs blinked **twice**, the update was complete
 - Removed the microSD and rebooted
@@ -164,7 +164,7 @@ I installed **DietPi** on all 4 CM4s, a lightweight Debian variant ideal for min
 
 - Downloaded the image for Raspberry Pi 2/3/4/Zero 2 from [dietpi.com](https://dietpi.com)
 - Used the BMC web interface to flash each CM4 via **“Flash node”**
-  ![FLash node](./images/turing-flash.png)
+  ![FLash node](../images/turing-flash.png)
 
 ---
 

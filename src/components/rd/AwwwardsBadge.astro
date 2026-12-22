@@ -1,4 +1,9 @@
 ---
+import { languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 // Awwwards Honors ribbon. Artwork and link come from the snippet Awwwards provides.
 // Inline SVG on purpose: no third-party request, so nothing changes in the cookie policy.
 ---
@@ -8,7 +13,7 @@
     href="https://www.awwwards.com/sites/pier-gorelli"
     target="_blank"
     rel="noopener"
-    aria-label="Awwwards Honors: see this site on Awwwards (opens in a new tab)"
+    aria-label={copy.awwwardsHonorsSeeThisSiteOnAwwwards}
   >
     <svg width="53.08" height="171.358" viewBox="0 0 53.08 171.358" aria-hidden="true" focusable="false">
       <path class="js-color-bg" d="M0 0h53.08v171.358H0z"></path>

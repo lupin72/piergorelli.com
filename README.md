@@ -52,3 +52,25 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## English and Spanish
+
+English pages keep their original URLs. Register each pair in `src/i18n/routes.ts`
+and add a matching wrapper in `src/pages/es/` that renders the English route's
+shared Astro component. Use `route(page, lang)` for internal links. Keep the two
+typed dictionaries in `src/i18n/` in sync. The English dictionary defines the keys.
+
+Put Markdown articles in `src/content/blog/en/` or `src/content/blog/es/`. The
+filename supplies the local URL slug. To link translations, set the same
+`translationKey` in both frontmatters. It defaults to the slug, so a Spanish
+translation of an existing post can use the English slug as its key. Shared
+images live in `../images/`. Each locale generates its own archives, search index
+and RSS feed. A post can be published in either language alone.
+
+Only an initial visit to `/` triggers detection. An explicit selection stored in
+`pg-language` takes precedence over the first supported browser language. With
+JavaScript disabled, the links still work and the root serves English.
+
+Run `npm run build` then `npm run qa:i18n` with Chrome installed. The checks use
+the local build and intercept requests without contacting the public site.
+To regenerate the Spanish social card, run `node tools/og/render.mjs --es`.

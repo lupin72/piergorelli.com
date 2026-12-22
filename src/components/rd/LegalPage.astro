@@ -1,7 +1,12 @@
 ---
+import { route, locales, languageOf } from "../../i18n/routes";
+import { messages } from "../../i18n/messages";
 // Shared shell for /privacy-policy/ and /cookie-policy/: "read" page, zero animation JS.
 // Body sections come through the slot as <section id> + <h2>; numbers and the index are generated here.
 import Base from "../../layouts/Base.astro";
+
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
 
 interface Props {
   seoTitle: string;
@@ -19,7 +24,7 @@ interface Props {
 const { seoTitle, description, title, lead, updated, meta, glance, sections, other } = Astro.props;
 const site = Astro.site ?? new URL("https://piergorelli.com");
 const url = new URL(Astro.url.pathname, site).href;
-const updatedLabel = new Date(updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const updatedLabel = new Date(updated).toLocaleDateString(locales[lang], { day: "numeric", month: "long", year: "numeric" });
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 const schema = [
@@ -30,14 +35,14 @@ const schema = [
     description,
     url,
     dateModified: updated,
-    inLanguage: "en",
+    inLanguage: lang,
     publisher: { "@type": "Person", "@id": "https://piergorelli.com/#person", name: "Pier Gorelli" },
   },
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://piergorelli.com/" },
+      { "@type": "ListItem", position: 1, name: copy.home, item: "https://piergorelli.com/" },
       { "@type": "ListItem", position: 2, name: title, item: url },
     ],
   },
@@ -47,13 +52,13 @@ const schema = [
 <Base title={seoTitle} description={description} motion="read" schema={schema}>
   <article class="legal wrap">
     <header class="legal__head">
-      <nav class="note crumbs" aria-label="Breadcrumb">
-        <a href="/" class="link">Home</a> / <span>Legal</span> / <span class="note--ink">{title}</span>
+      <nav class="note crumbs" aria-label={copy.breadcrumb}>
+        <a href={route("/", lang)} class="link">{copy.home}</a> / <span>Legal</span> / <span class="note--ink">{title}</span>
       </nav>
       <h1 class="h1 legal__title">{title}<span class="legal__dot">.</span></h1>
       <p class="lead legal__lead">{lead}</p>
       <dl class="legal__meta grid-12">
-        <div><dt class="note">Last updated</dt><dd><time datetime={updated}>{updatedLabel}</time></dd></div>
+        <div><dt class="note">{copy.lastUpdated}</dt><dd><time datetime={updated}>{updatedLabel}</time></dd></div>
         {meta.map(([k, v]) => (
           <div><dt class="note">{k}</dt><dd>{v}</dd></div>
         ))}
@@ -61,7 +66,7 @@ const schema = [
     </header>
 
     <section class="glance" aria-labelledby="glance-title">
-      <p class="note" id="glance-title">fig. 00 · at a glance</p>
+      <p class="note" id="glance-title">{copy.fig00AtAGlance}</p>
       <ul class="glance__grid">
         {glance.map((g) => (
           <li class="glance__cell">
@@ -74,8 +79,8 @@ const schema = [
     </section>
 
     <div class="legal__body grid-12">
-      <nav class="toc" aria-label="Contents">
-        <p class="note note--ink">Contents</p>
+      <nav class="toc" aria-label={copy.contents}>
+        <p class="note note--ink">{copy.contents}</p>
         <ol>
           {sections.map((s, i) => (
             <li><a href={`#${s.id}`} class="link"><span class="note">{pad(i)}</span> {s.title}</a></li>
@@ -89,12 +94,12 @@ const schema = [
 
     <footer class="legal__foot grid-12">
       <div class="ask">
-        <p class="note">Questions about your data?</p>
-        <p class="h3">Write to me, a human replies.</p>
+        <p class="note">{copy.questionsAboutYourData}</p>
+        <p class="h3">{copy.writeToMeAHumanReplies}</p>
         <a href="mailto:me@piergorelli.com" class="btn">me@piergorelli.com <span class="arrow">→</span></a>
       </div>
       <a href={other.href} class="next">
-        <span class="note">Also read · {other.teaser}</span>
+        <span class="note">{copy.alsoRead} {other.teaser}</span>
         <span class="h2 next__title">{other.label} <span class="arrow">→</span></span>
       </a>
     </footer>

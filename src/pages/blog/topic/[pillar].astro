@@ -1,14 +1,14 @@
 ---
+import { languageOf } from "../../../i18n/routes";
+import { messages } from "../../../i18n/messages";
 import Base from "../../../layouts/Base.astro";
 import BlogIndex from "../../../components/rd/BlogIndex.astro";
-import { getPosts, pillarKeyOf, postUrl, topicUrl, PILLARS, PILLAR_INFO, type PillarKey } from "../../../lib/blog";
+import { topicPaths, getPosts, pillarKeyOf, postUrl, topicUrl, labels, topicsFor, type PillarKey } from "../../../lib/blog";
 
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  // No empty topic pages: a pillar gets its URL with its first post.
-  const keys = (Object.keys(PILLARS) as PillarKey[]).filter((k) => posts.some((p) => pillarKeyOf(p) === k));
-  return keys.map((key) => ({ params: { pillar: PILLAR_INFO[key].slug }, props: { key, posts } }));
-}
+const lang = languageOf(Astro.url.pathname);
+const copy = messages[lang];
+
+export const getStaticPaths = () => topicPaths("en");
 
 interface Props {
   key: PillarKey;
@@ -16,16 +16,17 @@ interface Props {
 }
 
 const { key, posts } = Astro.props;
-const info = PILLAR_INFO[key];
+const info = topicsFor(lang)[key];
 const site = Astro.site ?? new URL("https://piergorelli.com");
-const url = new URL(topicUrl(key), site).href;
+const url = new URL(topicUrl(key, lang), site).href;
 const items = posts.filter((p) => pillarKeyOf(p) === key);
 
 const schema = [
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${PILLARS[key]} | Pier Gorelli blog`,
+    inLanguage: lang,
+    name: `${labels(lang)[key]} | ${copy.pierGorelliBlog}`,
     description: info.seoDescription,
     url,
     isPartOf: { "@id": "https://piergorelli.com/blog/#blog" },
@@ -38,9 +39,9 @@ const schema = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://piergorelli.com/" },
+      { "@type": "ListItem", position: 1, name: copy.home, item: "https://piergorelli.com/" },
       { "@type": "ListItem", position: 2, name: "Blog", item: "https://piergorelli.com/blog/" },
-      { "@type": "ListItem", position: 3, name: PILLARS[key], item: url },
+      { "@type": "ListItem", position: 3, name: labels(lang)[key], item: url },
     ],
   },
 ];
